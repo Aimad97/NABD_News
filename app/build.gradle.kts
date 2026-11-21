@@ -37,6 +37,22 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+
+    // Retrofit 2
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    // Convertisseur Gson
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    // (Optionnel) Coroutines pour les appels asynchrones
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+
+    // Avec le Bill of Materials (BOM) pour gérer les versions
+    implementation(platform("com.squareup.okhttp3:okhttp-bom:5.5.1"))
+
+    // Bibliothèques OkHttp
+    implementation("com.squareup.okhttp3:okhttp")
+    implementation("com.squareup.okhttp3:logging-interceptor")
+
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

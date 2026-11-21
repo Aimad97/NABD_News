@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:padding="24dp"
     android:background="@color/nabd_background"
-    tools:context=".RegisterActivity">
+    tools:context=".RegistreActivity">
 
     <TextView
         android:id="@+id/tvTitle"
