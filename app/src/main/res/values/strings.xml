@@ -20,4 +20,9 @@
     <string name="dialog_success_title">Compte créé</string>
     <string name="dialog_success_message">Votre compte a été créé avec succès.</string>
     <string name="app_logo_desc">Logo Nabd</string>
+    <string name="welcome_format">Bienvenue, %1$s</string>
+    <string name="empty_articles_message">Aucun article pour le moment.</string>
+    <string name="error_loading_articles">Impossible de charger les actualités</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="article_image_desc">Image de l\'article</string>
 </resources>
