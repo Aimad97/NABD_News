@@ -25,4 +25,10 @@
     <string name="error_loading_articles">Impossible de charger les actualités</string>
     <string name="action_retry">Réessayer</string>
     <string name="article_image_desc">Image de l\'article</string>
+    <string name="error_article_missing">Article introuvable</string>
+    <string name="favorite_coming_soon">Favoris : bientôt disponible</string>
+    <string name="source_coming_soon">Lien source : bientôt disponible</string>
+    <string name="action_add_favorite">Ajouter aux favoris</string>
+    <string name="action_view_source">Voir la source</string>
+
 </resources>

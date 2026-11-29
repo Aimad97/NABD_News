@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    implementation(libs.glide)
 
     // Retrofit 2
     implementation("com.squareup.retrofit2:retrofit:2.9.0")

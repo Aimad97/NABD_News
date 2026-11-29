@@ -9,16 +9,14 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.nabd_news.Adapter.ArticleAdapter;
 import com.example.nabd_news.api.ApiClient;
-import com.example.nabd_news.model.Article;
+import com.example.nabd_news.model.*;
+import com.example.nabd_news.utils.ArticleDetailActivity;
 import com.example.nabd_news.utils.SessionManager;
+import com.example.nabd_news.R;
 
 import java.util.List;
 
@@ -42,9 +40,6 @@ public class MainActivity extends AppCompatActivity {
 
         sessionManager = new SessionManager(this);
 
-        // Defensive check: reaching MainActivity without a session shouldn't
-        // normally happen (LoginActivity only sends you here after a
-        // successful login), but handle it gracefully anyway.
         if (!sessionManager.isLoggedIn()) {
             startActivity(new Intent(this, LoginActivity.class));
             finish();
@@ -66,11 +61,13 @@ public class MainActivity extends AppCompatActivity {
 
         btnRetry.setOnClickListener(v -> loadArticles());
 
-        // TODO (next phase): replace this Toast with an explicit Intent to
-        // ArticleDetailActivity, passing the clicked Article as an extra.
+        // --- Explicit Intent + data passing (cahier des charges: navigation,
+        // Intents explicites, transmission de données) ---
         listViewArticles.setOnItemClickListener((parent, view, position, id) -> {
             Article clicked = (Article) parent.getItemAtPosition(position);
-            Toast.makeText(MainActivity.this, clicked.getTitle(), Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(MainActivity.this, ArticleDetailActivity.class);
+            intent.putExtra(ArticleDetailActivity.EXTRA_ARTICLE, clicked);
+            startActivity(intent);
         });
 
         loadArticles();
@@ -80,9 +77,6 @@ public class MainActivity extends AppCompatActivity {
         setLoading(true);
         showEmptyState(false, null);
 
-        // --- Network call on a background thread (Retrofit/OkHttp's enqueue
-        // runs off the UI thread); ProgressBar covers the wait.
-        // Satisfies: multithreading + ProgressBar. ---
         ApiClient.getApiService().getArticles().enqueue(new Callback<List<Article>>() {
             @Override
             public void onResponse(Call<List<Article>> call, Response<List<Article>> response) {
@@ -98,7 +92,6 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onFailure(Call<List<Article>> call, Throwable t) {
                 setLoading(false);
-                // --- Connection error handling (cahier des charges: réseau) ---
                 showEmptyState(true, getString(R.string.error_loading_articles));
                 Toast.makeText(MainActivity.this,
                         getString(R.string.error_network) + ": " + t.getMessage(),
@@ -119,3 +112,4 @@ public class MainActivity extends AppCompatActivity {
         listViewArticles.setVisibility(show ? View.GONE : View.VISIBLE);
     }
 }
+

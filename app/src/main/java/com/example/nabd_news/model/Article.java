@@ -1,5 +1,6 @@
 package com.example.nabd_news.model;
 
+import java.io.Serializable;
 
 /**
  * TODO: verify these field names against the real JSON returned by
@@ -12,7 +13,7 @@ package com.example.nabd_news.model;
  * Intent extra when we build the explicit-Intent navigation to
  * ArticleDetailActivity in the next phase.
  */
-public class Article {
+public class Article implements Serializable {
     private int id;
     private String title;
     private String description;
