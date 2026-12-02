@@ -39,6 +39,8 @@ dependencies {
     implementation(libs.material)
     implementation(libs.glide)
 
+    // Glide : chargement des images
+    implementation("com.github.bumptech.glide:glide:4.16.0")
     // Retrofit 2
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     // Convertisseur Gson
