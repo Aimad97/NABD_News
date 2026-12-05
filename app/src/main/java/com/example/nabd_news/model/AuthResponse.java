@@ -1,11 +1,14 @@
 package com.example.nabd_news.model;
 
-public class AuthResponse {
-    private String token;
-    private String message;
-    private User user;
+import com.google.gson.annotations.SerializedName;
 
-    public String getToken() { return token; }
-    public String getMessage() { return message; }
-    public User getUser() { return user; }
+public class AuthResponse {
+    @SerializedName("access_token")
+    private String accessToken;
+
+    @SerializedName("token_type")
+    private String tokenType;
+
+    public String getAccessToken() { return accessToken; }
+    public String getTokenType() { return tokenType; }
 }

@@ -85,8 +85,8 @@ public class LoginActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     AuthResponse body = response.body();
                     sessionManager.saveSession(
-                            body.getToken(),
-                            body.getUser() != null ? body.getUser().getUsername() : email
+                            body.getAccessToken(),
+                            email
                     );
                     Toast.makeText(LoginActivity.this, R.string.login_success, Toast.LENGTH_SHORT).show();
                     goToMain();

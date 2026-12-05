@@ -1,34 +1,45 @@
 package com.example.nabd_news.model;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.io.Serializable;
 
 /**
- * TODO: verify these field names against the real JSON returned by
- * badrchoukri/Moroccan-News-Insight-Backend's articles endpoint, and
- * rename them (or add @SerializedName("...")) if the backend uses
- * different keys — e.g. "urlToImage" instead of "imageUrl", or
- * "created_at" instead of "publishedAt".
- *
- * Implements Serializable so a full Article object can be passed as an
- * Intent extra when we build the explicit-Intent navigation to
- * ArticleDetailActivity in the next phase.
+ * Matches ArticleRow from the Moroccan News Discovery API (/api/v1/articles).
  */
 public class Article implements Serializable {
     private int id;
+
+    @SerializedName("cluster_id")
+    private Integer clusterId;
+
     private String title;
+    private String source;
+    private String url;
+
+    @SerializedName("published_date")
+    private String publishedDate;
+
+    @SerializedName("scraped_at")
+    private String scrapedAt;
+
+    @SerializedName("run_at")
+    private String runAt;
+
+    // Optional fields kept for UI compatibility if populated later
     private String description;
     private String content;
     private String imageUrl;
-    private String publishedAt;
-    private String sourceName;
-    private String url;
 
     public int getId() { return id; }
+    public Integer getClusterId() { return clusterId; }
     public String getTitle() { return title; }
+    public String getSourceName() { return source; }
+    public String getUrl() { return url; }
+    public String getPublishedAt() { return publishedDate != null ? publishedDate : scrapedAt; }
+    public String getScrapedAt() { return scrapedAt; }
+    public String getRunAt() { return runAt; }
     public String getDescription() { return description; }
     public String getContent() { return content; }
     public String getImageUrl() { return imageUrl; }
-    public String getPublishedAt() { return publishedAt; }
-    public String getSourceName() { return sourceName; }
-    public String getUrl() { return url; }
 }

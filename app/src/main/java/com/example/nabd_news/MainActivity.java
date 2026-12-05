@@ -77,12 +77,15 @@ public class MainActivity extends AppCompatActivity {
         setLoading(true);
         showEmptyState(false, null);
 
-        ApiClient.getApiService().getArticles().enqueue(new Callback<List<Article>>() {
+        ApiClient.getApiService().getArticles(1, 20).enqueue(new Callback<ArticleListResponse>() {
             @Override
-            public void onResponse(Call<List<Article>> call, Response<List<Article>> response) {
+            public void onResponse(Call<ArticleListResponse> call, Response<ArticleListResponse> response) {
                 setLoading(false);
-                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                    ArticleAdapter adapter = new ArticleAdapter(MainActivity.this, response.body());
+                List<Article> articles = (response.isSuccessful() && response.body() != null)
+                        ? response.body().getArticles()
+                        : null;
+                if (articles != null && !articles.isEmpty()) {
+                    ArticleAdapter adapter = new ArticleAdapter(MainActivity.this, articles);
                     listViewArticles.setAdapter(adapter);
                 } else {
                     showEmptyState(true, getString(R.string.empty_articles_message));
@@ -90,7 +93,7 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<List<Article>> call, Throwable t) {
+            public void onFailure(Call<ArticleListResponse> call, Throwable t) {
                 setLoading(false);
                 showEmptyState(true, getString(R.string.error_loading_articles));
                 Toast.makeText(MainActivity.this,

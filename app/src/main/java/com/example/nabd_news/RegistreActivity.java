@@ -72,7 +72,7 @@ public class RegistreActivity extends AppCompatActivity {
 
         setLoading(true);
 
-        RegisterRequest request = new RegisterRequest(username, email, password);
+        RegisterRequest request = new RegisterRequest(email, password);
 
         ApiClient.getApiService().register(request).enqueue(new Callback<AuthResponse>() {
             @Override
