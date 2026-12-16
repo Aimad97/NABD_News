@@ -2,6 +2,8 @@ package com.example.nabd_news;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ListView;
@@ -14,7 +16,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.nabd_news.Adapter.ArticleAdapter;
 import com.example.nabd_news.api.ApiClient;
 import com.example.nabd_news.model.*;
-import com.example.nabd_news.utils.ArticleDetailActivity;
 import com.example.nabd_news.utils.SessionManager;
 import com.example.nabd_news.R;
 
@@ -101,6 +102,23 @@ public class MainActivity extends AppCompatActivity {
                         Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    // --- Options menu (cahier des charges : au moins un menu) ---
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_favorites) {
+            // Explicit Intent to the local favorites screen (phase 5)
+            startActivity(new Intent(this, FavoritesActivity.class));
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     private void setLoading(boolean loading) {

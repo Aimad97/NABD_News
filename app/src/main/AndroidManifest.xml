@@ -23,6 +23,7 @@
         <activity
             android:name=".LoginActivity"
             android:exported="true"
+            android:theme="@style/Theme.Nabd_NEWS.NoActionBar"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -33,9 +34,14 @@
         <activity
             android:name=".RegistreActivity"
             android:exported="false"
+            android:theme="@style/Theme.Nabd_NEWS.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ArticleDetailActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".FavoritesActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
     </application>

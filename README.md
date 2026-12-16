@@ -30,6 +30,8 @@ Projet réalisé dans le cadre du module **Développement Mobile** — 4ᵉ ann�
 - [x] **Chargement des images** des articles avec Glide
 - [x] **Gestion des états** : chargement, liste vide, erreur réseau avec bouton « Réessayer »
 - [x] **Détail d'un article** : navigation par Intent explicite avec transmission d'un objet `Serializable`
+- [x] **Favoris hors ligne (CRUD local)** : ajout / consultation / suppression d'articles favoris avec Room (SQLite), boîte de dialogue de confirmation avant suppression
+- [x] **Menu d'options** : accès à l'écran « Mes favoris » depuis le fil d'actualités
 - [ ] Ouverture de l'article source dans le navigateur (Intent implicite) et partage
 - [ ] Menus et déconnexion
 - [ ] Recommandation personnalisée des articles
@@ -43,7 +45,7 @@ Projet réalisé dans le cadre du module **Développement Mobile** — 4ᵉ ann�
 | Interface | XML Layouts, Material Components, ConstraintLayout |
 | Réseau | Retrofit 2, Gson, OkHttp 5 (+ Logging Interceptor) |
 | Images | Glide 4.16 |
-| Persistance locale | SharedPreferences |
+| Persistance locale | SharedPreferences (session), Room 2.8 / SQLite (favoris) |
 | Build | Gradle (Kotlin DSL), Version Catalog (`libs.versions.toml`) |
 | Backend | [Moroccan-News-Insight-Backend](https://github.com/badrchoukri/Moroccan-News-Insight-Backend) (API REST) |
 
@@ -55,26 +57,32 @@ app/src/main/
 │   ├── LoginActivity.java          # Écran de connexion (point d'entrée)
 │   ├── RegistreActivity.java       # Écran d'inscription
 │   ├── MainActivity.java           # Fil d'actualités
-│   ├── ArticleDetailActivity.java  # Détail d'un article
+│   ├── ArticleDetailActivity.java  # Détail d'un article (+ ajout/retrait des favoris)
+│   ├── FavoritesActivity.java      # Liste des favoris (Room)
 │   ├── Adapter/
-│   │   └── ArticleAdapter.java     # Adaptateur de la ListView
+│   │   ├── ArticleAdapter.java     # Adaptateur de la ListView (articles)
+│   │   └── FavoriteAdapter.java    # Adaptateur de la ListView (favoris)
 │   ├── api/
 │   │   ├── ApiClient.java          # Configuration Retrofit / OkHttp
 │   │   └── ApiService.java         # Déclaration des endpoints
-│   ├── model/                      # Article, User, LoginRequest, RegisterRequest, AuthResponse
+│   ├── data/                       # Room : FavoriteArticle, FavoriteDao, AppDatabase, ArticleMapper
+│   ├── model/                      # Article, ArticleListResponse, User, LoginRequest, RegisterRequest, AuthResponse
 │   └── utils/
+│       ├── AppExecutors.java       # Threads d'arrière-plan pour Room
 │       └── SessionManager.java     # Gestion de la session utilisateur
-└── res/layout/                     # activity_login, activity_registre, activity_main,
-                                    # activity_article_detail, item_article
+└── res/
+    ├── layout/                     # activity_login, activity_registre, activity_main,
+    │                               # activity_article_detail, activity_favorites, item_article
+    └── menu/menu_main.xml          # Menu d'options (Favoris)
 ```
 
 ## 🔌 API utilisée
 
 | Méthode | Endpoint | Description |
 |---------|----------|-------------|
-| `POST` | `/api/auth/register` | Création d'un compte |
-| `POST` | `/api/auth/login` | Connexion — retourne `{ token, user }` |
-| `GET` | `/api/articles` | Liste des articles |
+| `POST` | `/api/v1/auth/register` | Création d'un compte |
+| `POST` | `/api/v1/auth/login` | Connexion — retourne `{ access_token, token_type }` |
+| `GET` | `/api/v1/articles?page=&page_size=` | Liste paginée des articles (`{ meta, articles }`) |
 
 ## 🚀 Installation et lancement
 

@@ -31,6 +31,24 @@ public class Article implements Serializable {
     private String content;
     private String imageUrl;
 
+    // No-arg constructor: used by Gson when deserializing the backend JSON.
+    public Article() {
+    }
+
+    // All-args constructor: used by data/ArticleMapper to rebuild an Article
+    // from a saved FavoriteArticle (Room) so it can be reopened in the detail screen.
+    public Article(int id, String title, String description, String content,
+                   String imageUrl, String publishedAt, String sourceName, String url) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.content = content;
+        this.imageUrl = imageUrl;
+        this.publishedDate = publishedAt;
+        this.source = sourceName;
+        this.url = url;
+    }
+
     public int getId() { return id; }
     public Integer getClusterId() { return clusterId; }
     public String getTitle() { return title; }

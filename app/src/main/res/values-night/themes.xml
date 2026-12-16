@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Nabd_NEWS" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <!-- Base application theme (dark). -->
+    <style name="Base.Theme.Nabd_NEWS" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">@color/nabd_primary</item>
+        <item name="colorSecondary">@color/nabd_secondary</item>
     </style>
 </resources>

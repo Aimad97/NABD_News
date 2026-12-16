@@ -1,4 +1,4 @@
-package com.example.nabd.data;
+package com.example.nabd_news.data;
 
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;

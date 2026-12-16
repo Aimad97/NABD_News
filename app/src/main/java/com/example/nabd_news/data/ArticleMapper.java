@@ -1,6 +1,6 @@
-package com.example.nabd.data;
+package com.example.nabd_news.data;
 
-import com.example.nabd.model.Article;
+import com.example.nabd_news.model.Article;
 
 /**
  * Converts between the backend's Article (what the news feed/detail screen

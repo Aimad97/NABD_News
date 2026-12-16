@@ -26,9 +26,22 @@
     <string name="action_retry">Réessayer</string>
     <string name="article_image_desc">Image de l\'article</string>
     <string name="error_article_missing">Article introuvable</string>
-    <string name="favorite_coming_soon">Favoris : bientôt disponible</string>
     <string name="source_coming_soon">Lien source : bientôt disponible</string>
     <string name="action_add_favorite">Ajouter aux favoris</string>
     <string name="action_view_source">Voir la source</string>
+    <!-- Phase 5 : favoris (Room) -->
+    <string name="menu_favorites">Favoris</string>
+    <string name="title_favorites">Mes favoris</string>
+    <string name="title_article_detail">Détail de l\'article</string>
+    <string name="favorites_hint">Appuyez pour lire, appui long pour supprimer.</string>
+    <string name="empty_favorites_message">Aucun favori pour le moment.\nAjoutez des articles depuis leur page de détail.</string>
+    <string name="action_remove_favorite">Retirer des favoris</string>
+    <string name="favorite_added">Article ajouté aux favoris</string>
+    <string name="favorite_removed">Article retiré des favoris</string>
+    <string name="dialog_remove_favorite_title">Retirer des favoris</string>
+    <string name="dialog_remove_favorite_message">Voulez-vous vraiment retirer cet article de vos favoris ?</string>
+    <string name="dialog_remove_favorite_named">Voulez-vous vraiment retirer « %1$s » de vos favoris ?</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_cancel">Annuler</string>
 
 </resources>

@@ -55,6 +55,10 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp")
     implementation("com.squareup.okhttp3:logging-interceptor")
 
+    // Room (SQLite) : favoris locaux — phase 5
+    implementation(libs.room.runtime)
+    annotationProcessor(libs.room.compiler)
+
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
