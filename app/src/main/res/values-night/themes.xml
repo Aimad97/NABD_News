@@ -4,4 +4,12 @@
         <item name="colorPrimary">@color/nabd_primary</item>
         <item name="colorSecondary">@color/nabd_secondary</item>
     </style>
+
+    <style name="Theme.Nabd_NEWS.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/nabd_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

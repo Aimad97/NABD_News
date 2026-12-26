@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:background="@color/nabd_background"
     android:minHeight="?attr/actionBarSize"
-    app:navigationIconTint="@color/black">
+    app:navigationIconTint="@color/nabd_text_primary">
 
     <!-- Always in the center of the bar, whatever is on its sides -->
     <Button

@@ -58,6 +58,7 @@
     <string name="subtitle_register">Quelques informations et c\'est parti.</string>
     <string name="article_no_content">Aucun aperçu disponible pour cet article.</string>
     <string name="profile_favorites_count">Articles enregistrés</string>
+    <string name="profile_dark_mode">Mode sombre</string>
     <!-- Événements (clusters) -->
     <string name="title_cluster_detail">Détail de l\'événement</string>
     <string name="empty_topic_message">Aucun événement récent sur ce thème.</string>

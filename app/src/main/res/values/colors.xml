@@ -5,4 +5,8 @@
     <color name="nabd_primary">#C1272D</color>
     <color name="nabd_secondary">#006233</color>
     <color name="nabd_background">#FFFFFF</color>
+    <color name="nabd_surface">#FFFFFF</color>
+    <color name="nabd_text_primary">#FF000000</color>
+    <color name="nabd_text_secondary">#777777</color>
+    <color name="nabd_divider">#E0E0E0</color>
 </resources>

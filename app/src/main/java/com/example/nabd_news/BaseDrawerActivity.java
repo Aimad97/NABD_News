@@ -53,7 +53,8 @@ public abstract class BaseDrawerActivity extends AppCompatActivity {
 
         drawerToggle = new ActionBarDrawerToggle(
                 this, drawerLayout, toolbar, R.string.nav_open, R.string.nav_close);
-        drawerToggle.getDrawerArrowDrawable().setColor(ContextCompat.getColor(this, R.color.black));
+        drawerToggle.getDrawerArrowDrawable().setColor(
+                ContextCompat.getColor(this, R.color.nabd_text_primary));
         drawerLayout.addDrawerListener(drawerToggle);
 
         // Back closes an open drawer first, then behaves as usual.

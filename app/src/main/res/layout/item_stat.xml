@@ -49,7 +49,7 @@
         android:layout_marginTop="6dp"
         android:importantForAccessibility="no"
         app:indicatorColor="@color/nabd_primary"
-        app:trackColor="#E0E0E0"
+        app:trackColor="@color/nabd_divider"
         app:trackThickness="8dp" />
 
 </LinearLayout>

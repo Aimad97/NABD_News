@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nabd_primary">#E54B50</color>
+    <color name="nabd_secondary">#34A86A</color>
+    <color name="nabd_background">#121212</color>
+    <color name="nabd_surface">#1E1E1E</color>
+    <color name="nabd_text_primary">#F2F2F2</color>
+    <color name="nabd_text_secondary">#A0A0A0</color>
+    <color name="nabd_divider">#2E2E2E</color>
+</resources>

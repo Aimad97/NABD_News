@@ -6,9 +6,11 @@ import android.widget.TextView;
 import com.example.nabd_news.data.AppDatabase;
 import com.example.nabd_news.data.FavoriteDao;
 import com.example.nabd_news.utils.AppExecutors;
+import com.example.nabd_news.utils.ThemeManager;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 /**
- * Profil : compte connecté et nombre de favoris enregistrés (Room).
+ * Profil : compte connecté, préférences d'affichage et nombre de favoris enregistrés (Room).
  */
 public class ProfileActivity extends BaseDrawerActivity {
 
@@ -29,6 +31,16 @@ public class ProfileActivity extends BaseDrawerActivity {
         tvProfileFavoritesCount = findViewById(R.id.tvProfileFavoritesCount);
         findViewById(R.id.cardProfileFavorites)
                 .setOnClickListener(v -> openDestination(R.id.nav_favorites));
+
+        MaterialSwitch switchDarkMode = findViewById(R.id.switchDarkMode);
+        switchDarkMode.setChecked(ThemeManager.isDarkModeActive(this));
+        switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked != ThemeManager.isDarkModeActive(this)) {
+                ThemeManager.setDarkMode(this, isChecked);
+            }
+        });
+        findViewById(R.id.cardProfileDarkMode)
+                .setOnClickListener(v -> switchDarkMode.toggle());
 
         favoriteDao = AppDatabase.getInstance(this).favoriteDao();
     }
