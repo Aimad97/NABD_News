@@ -36,8 +36,9 @@ Projet réalisé dans le cadre du module **Développement Mobile** — 4ᵉ ann�
 - [x] **Favoris hors ligne (CRUD local)** : ajout / consultation / suppression d'articles favoris avec Room (SQLite), boîte de dialogue de confirmation avant suppression
 - [x] **Navigation** : bouton « Accueil » au centre de la barre, menu latéral (Accueil, Statistiques, Favoris, Profil) et menu d'options (Favoris)
 - [x] **Article source** ouvert dans le navigateur (Intent implicite)
+- [x] **Mode sombre (Dark Mode)** : adaptation automatique au thème système (`DayNight`) + interrupteur persistant dans l'écran Profil
+- [x] **Suivi de lecture pour la recommandation** : envoi en arrière-plan des clics, du temps de lecture (≥ 3 s) et de la profondeur de défilement (`/api/v1/interactions/*`)
 - [ ] Partage d'un article
-- [ ] Recommandation personnalisée des articles
 
 ## 🛠️ Stack technique
 
@@ -45,10 +46,10 @@ Projet réalisé dans le cadre du module **Développement Mobile** — 4ᵉ ann�
 |-----------|--------------|
 | Langage | Java 11 |
 | Plateforme | Android SDK — `minSdk 26`, `targetSdk 37` |
-| Interface | XML Layouts, Material Components, ConstraintLayout |
+| Interface | XML Layouts, Material 3 Components (clair & sombre), ConstraintLayout |
 | Réseau | Retrofit 2, Gson, OkHttp 5 (+ Logging Interceptor) |
-| Images | Glide 4.16 |
-| Persistance locale | SharedPreferences (session), Room 2.8 / SQLite (favoris) |
+| Images | Glide 4.16 (+ `ModelLoader` personnalisé pour extraction `og:image`) |
+| Persistance locale | SharedPreferences (session JWT & thème), Room 2.8 / SQLite (favoris) |
 | Tests | JUnit 4, Espresso |
 | Build | Gradle (Kotlin DSL), Version Catalog (`libs.versions.toml`) |
 | Backend | [Moroccan-News-Insight-Backend](https://github.com/badrchoukri/Moroccan-News-Insight-Backend) (API REST) |
@@ -58,25 +59,32 @@ Projet réalisé dans le cadre du module **Développement Mobile** — 4ᵉ ann�
 ```
 app/src/main/
 ├── java/com/example/nabd_news/
+│   ├── NabdApplication.java        # Initialisation globale (application du thème clair/sombre sauvegardé)
 │   ├── LoginActivity.java          # Écran de connexion (point d'entrée)
 │   ├── RegistreActivity.java       # Écran d'inscription
 │   ├── BaseDrawerActivity.java     # Menu latéral, bouton Accueil, déconnexion
-│   ├── MainActivity.java           # Fil d'événements (clusters)
+│   ├── MainActivity.java           # Fil d'événements (clusters), filtres par thème et pagination
 │   ├── ClusterDetailActivity.java  # Détail d'un événement et ses articles
-│   ├── StatsActivity.java          # Statistiques
-│   ├── FavoritesActivity.java      # Liste des favoris (Room)
-│   ├── ProfileActivity.java        # Profil
+│   ├── StatsActivity.java          # Statistiques et tendances
+│   ├── FavoritesActivity.java      # Liste des favoris hors ligne (Room)
+│   ├── ProfileActivity.java        # Profil utilisateur, compteur de favoris et switch Mode sombre
 │   ├── ArticleDetailActivity.java  # Détail d'un article (+ ajout/retrait des favoris)
 │   ├── Adapter/                    # Adaptateurs des ListView (clusters, articles, favoris)
 │   ├── api/                        # ApiClient, ApiService (Retrofit), NewsRepository, InteractionTracker
-│   ├── data/                       # Room : favoris, AppDatabase
-│   ├── image/                      # Recherche et affichage de l'image d'un article
+│   ├── data/                       # Room : AppDatabase, FavoriteArticle, FavoriteDao, ArticleMapper
+│   ├── image/                      # ArticleImages, ArticleImageLoader, PreviewImageFinder (og:image)
 │   ├── model/                      # Schémas JSON de l'API
-│   └── utils/                      # AppExecutors, SessionManager, FieldErrors
+│   └── utils/                      # AppExecutors, SessionManager, ThemeManager, FieldErrors, Dates, Browser
 └── res/
-    ├── layout/                     # Écrans, carte d'article, barre du haut, en-tête du menu
-    └── menu/                       # menu_main (options), menu_drawer (menu latéral)
+    ├── color/                      # Sélecteurs d'états (chips, champs, menu latéral, badges)
+    ├── drawable/                   # Icônes vectorielles, logo et image de remplacement
+    ├── layout/                     # Écrans, cartes (cluster, article, stat), barre du haut, menu
+    ├── menu/                       # menu_main (options), menu_drawer (menu latéral)
+    ├── values/                     # Couleurs (clair), textes, styles Material 3 et thèmes
+    └── values-night/               # Palette et thème du Mode sombre
 ```
+
+> 📘 Pour une explication détaillée de l'architecture interne, des flux de données et du fonctionnement de chaque écran, consultez **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
 ## 🔌 API utilisée
 
@@ -109,13 +117,12 @@ Cette API ne demande pas de clé. Documentation : `https://68.221.174.36/docs`.
    git clone https://github.com/Aimad97/NABD_News.git
    ```
 2. **Ouvrir le projet** dans Android Studio et laisser Gradle synchroniser les dépendances.
-3. **Configurer l'URL du backend** dans `app/src/main/java/com/example/nabd_news/api/ApiClient.java` :
-   ```java
-   private static final String BASE_URL = "http://10.0.2.2:5000/";
-   ```
-   - Émulateur → serveur sur votre machine : `http://10.0.2.2:<port>/`
-   - Appareil physique sur le même Wi-Fi : `http://<IP-locale-du-PC>:<port>/`
-   - Backend déployé : `https://<votre-app>.onrender.com/`
+3. **Vérifier l'URL du backend** dans `app/src/main/java/com/example/nabd_news/api/ApiClient.java` :
+   - Par défaut, l'application pointe déjà vers le backend déployé (`https://68.221.174.36/`).
+   - Pour utiliser un serveur local ou une autre instance :
+     - Émulateur → serveur sur votre machine : `http://10.0.2.2:<port>/`
+     - Appareil physique sur le même Wi-Fi : `http://<IP-locale-du-PC>:<port>/`
+     - Backend déployé avec domaine : `https://<votre-domaine>/`
 4. **Lancer l'application** avec ▶️ *Run 'app'*.
 
 ## 🧪 Tests
