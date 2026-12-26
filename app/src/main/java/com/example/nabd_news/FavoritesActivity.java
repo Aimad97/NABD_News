@@ -9,7 +9,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.nabd_news.Adapter.FavoriteAdapter;
 import com.example.nabd_news.data.AppDatabase;
@@ -26,11 +25,12 @@ import java.util.List;
  * Tap  : ouvre le détail de l'article (Intent explicite).
  * Appui long : boîte de dialogue de confirmation, puis suppression.
  */
-public class FavoritesActivity extends AppCompatActivity {
+public class FavoritesActivity extends BaseDrawerActivity {
 
     private ListView listViewFavorites;
     private ProgressBar progressFavorites;
-    private TextView tvEmptyFavorites;
+    private TextView tvFavoritesHint;
+    private View emptyFavoritesContainer;
 
     private FavoriteDao favoriteDao;
     private FavoriteAdapter adapter;
@@ -41,14 +41,13 @@ public class FavoritesActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_favorites);
 
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle(R.string.title_favorites);
-        }
+        setupDrawer(R.id.nav_favorites);
+        setTitle(R.string.title_favorites);
 
         listViewFavorites = findViewById(R.id.listViewFavorites);
         progressFavorites = findViewById(R.id.progressFavorites);
-        tvEmptyFavorites = findViewById(R.id.tvEmptyFavorites);
+        tvFavoritesHint = findViewById(R.id.tvFavoritesHint);
+        emptyFavoritesContainer = findViewById(R.id.emptyFavoritesContainer);
 
         favoriteDao = AppDatabase.getInstance(this).favoriteDao();
         adapter = new FavoriteAdapter(this, favorites);
@@ -114,13 +113,8 @@ public class FavoritesActivity extends AppCompatActivity {
     }
 
     private void showEmptyState(boolean empty) {
-        tvEmptyFavorites.setVisibility(empty ? View.VISIBLE : View.GONE);
+        emptyFavoritesContainer.setVisibility(empty ? View.VISIBLE : View.GONE);
+        tvFavoritesHint.setVisibility(empty ? View.GONE : View.VISIBLE);
         listViewFavorites.setVisibility(empty ? View.GONE : View.VISIBLE);
-    }
-
-    @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
     }
 }

@@ -3,7 +3,6 @@ package com.example.nabd_news;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -13,18 +12,17 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.nabd_news.api.ApiClient;
-import com.example.nabd_news.model.AuthResponse;
-import com.example.nabd_news.model.LoginRequest;
+import com.example.nabd_news.data.AuthRepository;
+import com.example.nabd_news.data.UserAccount;
+import com.example.nabd_news.utils.AppExecutors;
+import com.example.nabd_news.utils.FieldErrors;
 import com.example.nabd_news.utils.SessionManager;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import com.google.android.material.textfield.TextInputLayout;
 
 public class LoginActivity extends AppCompatActivity {
 
-    private EditText etEmail, etPassword;
+    private TextInputLayout tilLogin, tilPassword;
+    private EditText etLogin, etPassword;
     private Button btnLogin;
     private ProgressBar progressLogin;
     private TextView tvGoToRegister;
@@ -45,65 +43,56 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        etEmail = findViewById(R.id.etEmail);
+        tilLogin = findViewById(R.id.tilLogin);
+        tilPassword = findViewById(R.id.tilPassword);
+        etLogin = findViewById(R.id.etLogin);
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
         progressLogin = findViewById(R.id.progressLogin);
         tvGoToRegister = findViewById(R.id.tvGoToRegister);
 
+        FieldErrors.clearOnEdit(tilLogin, tilPassword);
         btnLogin.setOnClickListener(v -> attemptLogin());
         tvGoToRegister.setOnClickListener(v ->
                 startActivity(new Intent(LoginActivity.this, RegistreActivity.class)));
     }
 
     private void attemptLogin() {
-        String email = etEmail.getText().toString().trim();
+        String login = etLogin.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
 
         // --- Input validation (cahier des charges: sécurité) ---
-        if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError(getString(R.string.error_invalid_email));
-            etEmail.requestFocus();
+        if (TextUtils.isEmpty(login)) {
+            FieldErrors.show(tilLogin, getString(R.string.error_required));
             return;
         }
-        if (TextUtils.isEmpty(password) || password.length() < 6) {
-            etPassword.setError(getString(R.string.error_short_password));
-            etPassword.requestFocus();
+        if (TextUtils.isEmpty(password)) {
+            FieldErrors.show(tilPassword, getString(R.string.error_required));
             return;
         }
 
         setLoading(true);
 
-        LoginRequest request = new LoginRequest(email, password);
-
-        // --- Network call runs on a background thread (Retrofit/OkHttp handle
-        // this for you via enqueue); the ProgressBar keeps the UI thread free. ---
-        ApiClient.getApiService().login(request).enqueue(new Callback<AuthResponse>() {
-            @Override
-            public void onResponse(Call<AuthResponse> call, Response<AuthResponse> response) {
-                setLoading(false);
-                if (response.isSuccessful() && response.body() != null) {
-                    AuthResponse body = response.body();
-                    sessionManager.saveSession(
-                            body.getAccessToken(),
-                            email
-                    );
-                    Toast.makeText(LoginActivity.this, R.string.login_success, Toast.LENGTH_SHORT).show();
-                    goToMain();
-                } else {
-                    Toast.makeText(LoginActivity.this, R.string.error_login_failed, Toast.LENGTH_SHORT).show();
-                }
-            }
-
-            @Override
-            public void onFailure(Call<AuthResponse> call, Throwable t) {
-                setLoading(false);
-                // --- Connection error handling (cahier des charges: réseau) ---
-                Toast.makeText(LoginActivity.this,
-                        getString(R.string.error_network) + ": " + t.getMessage(),
-                        Toast.LENGTH_LONG).show();
-            }
+        // --- SQLite query and bcrypt check on a background thread; the ProgressBar
+        // keeps the UI thread free. ---
+        AuthRepository accounts = new AuthRepository(this);
+        AppExecutors.diskIO(() -> {
+            UserAccount user = accounts.login(login, password);
+            AppExecutors.mainThread(() -> onLoginResult(user));
         });
+    }
+
+    private void onLoginResult(UserAccount user) {
+        if (isFinishing() || isDestroyed()) return; // the user left the screen in the meantime
+        setLoading(false);
+        if (user == null) {
+            // Same message for both causes: does not reveal which accounts exist
+            FieldErrors.show(tilPassword, getString(R.string.error_login_failed));
+            return;
+        }
+        sessionManager.saveSession(user.getId(), user.getUsername());
+        Toast.makeText(this, R.string.login_success, Toast.LENGTH_SHORT).show();
+        goToMain();
     }
 
     private void setLoading(boolean loading) {

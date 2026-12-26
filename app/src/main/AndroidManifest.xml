@@ -17,6 +17,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:theme="@style/Theme.Nabd_NEWS.NoActionBar"
             android:windowSoftInputMode="adjustResize">
 
         </activity>
@@ -39,11 +40,18 @@
         <activity
             android:name=".ArticleDetailActivity"
             android:exported="false"
-            android:parentActivityName=".MainActivity" />
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.Nabd_NEWS.NoActionBar" />
         <activity
             android:name=".FavoritesActivity"
             android:exported="false"
-            android:parentActivityName=".MainActivity" />
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.Nabd_NEWS.NoActionBar" />
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.Nabd_NEWS.NoActionBar" />
     </application>
 
 </manifest>

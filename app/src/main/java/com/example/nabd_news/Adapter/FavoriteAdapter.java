@@ -12,9 +12,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.bumptech.glide.Glide;
 import com.example.nabd_news.R;
 import com.example.nabd_news.data.FavoriteArticle;
+import com.example.nabd_news.image.ArticleImages;
 
 import java.util.List;
 public class FavoriteAdapter extends ArrayAdapter<FavoriteArticle> {
@@ -33,19 +33,19 @@ public class FavoriteAdapter extends ArrayAdapter<FavoriteArticle> {
         FavoriteArticle favorite = getItem(position);
 
         ImageView imgArticle = view.findViewById(R.id.imgArticle);
+        TextView tvSource = view.findViewById(R.id.tvArticleSource);
         TextView tvTitle = view.findViewById(R.id.tvArticleTitle);
         TextView tvDate = view.findViewById(R.id.tvArticleDate);
 
         if (favorite != null) {
             tvTitle.setText(favorite.getTitle());
             tvDate.setText(favorite.getPublishedAt());
+            // The source line is optional: no empty gap when the backend omits it
+            String source = favorite.getSourceName();
+            tvSource.setText(source);
+            tvSource.setVisibility(source == null || source.isEmpty() ? View.GONE : View.VISIBLE);
 
-            Glide.with(getContext())
-                    .load(favorite.getImageUrl())
-                    .placeholder(android.R.drawable.ic_menu_report_image)
-                    .error(android.R.drawable.ic_menu_report_image)
-                    .centerCrop()
-                    .into(imgArticle);
+            ArticleImages.into(imgArticle, favorite.getImageUrl(), favorite.getUrl());
         }
 
         return view;

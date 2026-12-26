@@ -1,7 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme.
-         Phase 5: switched to a theme WITH an action bar so the options menu
-         (Favoris) and the back arrow are visible. -->
+    <!-- Base application theme. -->
     <style name="Base.Theme.Nabd_NEWS" parent="Theme.Material3.DayNight">
         <item name="colorPrimary">@color/nabd_primary</item>
         <item name="colorSecondary">@color/nabd_secondary</item>
@@ -9,9 +7,15 @@
 
     <style name="Theme.Nabd_NEWS" parent="Base.Theme.Nabd_NEWS" />
 
-    <!-- Login / Register keep their full-screen look (no action bar). -->
+    <!-- Used by every screen: Login / Register are full-screen, the others put their
+         own MaterialToolbar (layout/view_toolbar.xml) in the layout, which the
+         navigation drawer needs in order to slide over it.
+         All screens sit on nabd_background, so the window and the status bar follow it. -->
     <style name="Theme.Nabd_NEWS.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/nabd_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

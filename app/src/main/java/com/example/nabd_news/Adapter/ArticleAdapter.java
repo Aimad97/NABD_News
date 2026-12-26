@@ -12,8 +12,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.bumptech.glide.Glide;
 import com.example.nabd_news.R;
+import com.example.nabd_news.image.ArticleImages;
 import com.example.nabd_news.model.Article;
 
 import java.util.List;
@@ -33,20 +33,19 @@ public class ArticleAdapter extends ArrayAdapter<com.example.nabd_news.model.Art
         Article article = getItem(position);
 
         ImageView imgArticle = view.findViewById(R.id.imgArticle);
+        TextView tvSource = view.findViewById(R.id.tvArticleSource);
         TextView tvTitle = view.findViewById(R.id.tvArticleTitle);
         TextView tvDate = view.findViewById(R.id.tvArticleDate);
 
         if (article != null) {
             tvTitle.setText(article.getTitle());
             tvDate.setText(article.getPublishedAt());
+            // The source line is optional: no empty gap when the backend omits it
+            String source = article.getSourceName();
+            tvSource.setText(source);
+            tvSource.setVisibility(source == null || source.isEmpty() ? View.GONE : View.VISIBLE);
 
-            // Network image loading via Glide (add the dependency — see README_phase3.md)
-            Glide.with(getContext())
-                    .load(article.getImageUrl())
-                    .placeholder(android.R.drawable.ic_menu_report_image)
-                    .error(android.R.drawable.ic_menu_report_image)
-                    .centerCrop()
-                    .into(imgArticle);
+            ArticleImages.into(imgArticle, article.getImageUrl(), article.getUrl());
         }
 
         return view;

@@ -1,5 +1,6 @@
 package com.example.nabd_news;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -9,23 +10,16 @@ import android.widget.Button;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.nabd_news.Adapter.ArticleAdapter;
 import com.example.nabd_news.api.ApiClient;
-import com.example.nabd_news.model.*;
+import com.example.nabd_news.api.NewsRepository;
+import com.example.nabd_news.model.Article;
 import com.example.nabd_news.utils.SessionManager;
-import com.example.nabd_news.R;
 
 import java.util.List;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseDrawerActivity {
 
     private ListView listViewArticles;
     private ProgressBar progressMain;
@@ -33,6 +27,13 @@ public class MainActivity extends AppCompatActivity {
     private View emptyStateContainer;
     private Button btnRetry;
     private SessionManager sessionManager;
+    private final NewsRepository news = new NewsRepository(ApiClient.getApiService());
+
+    /** Goes back to the running feed (closing what is above it) instead of opening a new one. */
+    public static Intent homeIntent(Context context) {
+        return new Intent(context, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,6 +47,8 @@ public class MainActivity extends AppCompatActivity {
             finish();
             return;
         }
+
+        setupDrawer(R.id.nav_home);
 
         listViewArticles = findViewById(R.id.listViewArticles);
         progressMain = findViewById(R.id.progressMain);
@@ -78,30 +81,37 @@ public class MainActivity extends AppCompatActivity {
         setLoading(true);
         showEmptyState(false, null);
 
-        ApiClient.getApiService().getArticles(1, 20).enqueue(new Callback<ArticleListResponse>() {
+        news.load(1, 20, new NewsRepository.Listener() {
             @Override
-            public void onResponse(Call<ArticleListResponse> call, Response<ArticleListResponse> response) {
+            public void onArticles(List<Article> articles) {
                 setLoading(false);
-                List<Article> articles = (response.isSuccessful() && response.body() != null)
-                        ? response.body().getArticles()
-                        : null;
-                if (articles != null && !articles.isEmpty()) {
-                    ArticleAdapter adapter = new ArticleAdapter(MainActivity.this, articles);
-                    listViewArticles.setAdapter(adapter);
-                } else {
-                    showEmptyState(true, getString(R.string.empty_articles_message));
-                }
+                listViewArticles.setAdapter(new ArticleAdapter(MainActivity.this, articles));
             }
 
             @Override
-            public void onFailure(Call<ArticleListResponse> call, Throwable t) {
+            public void onEmpty() {
+                setLoading(false);
+                showEmptyState(true, getString(R.string.empty_articles_message));
+            }
+
+            @Override
+            public void onError() {
                 setLoading(false);
                 showEmptyState(true, getString(R.string.error_loading_articles));
-                Toast.makeText(MainActivity.this,
-                        getString(R.string.error_network) + ": " + t.getMessage(),
-                        Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    @Override
+    protected void onDestroy() {
+        news.cancel();
+        super.onDestroy();
+    }
+
+    // Home pressed while already on the feed: back to the first article
+    @Override
+    protected void onCurrentDestinationReselected() {
+        listViewArticles.smoothScrollToPosition(0);
     }
 
     // --- Options menu (cahier des charges : au moins un menu) ---

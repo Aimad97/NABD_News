@@ -1,7 +1,6 @@
 package com.example.nabd_news;
 
 import android.app.AlertDialog;
-import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
@@ -10,20 +9,18 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.nabd_news.api.ApiClient;
-import com.example.nabd_news.model.AuthResponse;
-import com.example.nabd_news.model.RegisterRequest;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import com.example.nabd_news.data.AuthRepository;
+import com.example.nabd_news.utils.AppExecutors;
+import com.example.nabd_news.utils.FieldErrors;
+import com.example.nabd_news.utils.PasswordHasher;
+import com.google.android.material.textfield.TextInputLayout;
 
 public class RegistreActivity extends AppCompatActivity {
 
+    private TextInputLayout tilUsername, tilEmail, tilPassword, tilConfirmPassword;
     private EditText etUsername, etEmail, etPassword, etConfirmPassword;
     private Button btnRegister;
     private ProgressBar progressRegister;
@@ -34,6 +31,10 @@ public class RegistreActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_registre);
 
+        tilUsername = findViewById(R.id.tilUsername);
+        tilEmail = findViewById(R.id.tilEmail);
+        tilPassword = findViewById(R.id.tilPassword);
+        tilConfirmPassword = findViewById(R.id.tilConfirmPassword);
         etUsername = findViewById(R.id.etUsername);
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
@@ -42,6 +43,7 @@ public class RegistreActivity extends AppCompatActivity {
         progressRegister = findViewById(R.id.progressRegister);
         tvGoToLogin = findViewById(R.id.tvGoToLogin);
 
+        FieldErrors.clearOnEdit(tilUsername, tilEmail, tilPassword, tilConfirmPassword);
         btnRegister.setOnClickListener(v -> attemptRegister());
         tvGoToLogin.setOnClickListener(v -> finish());
     }
@@ -54,45 +56,55 @@ public class RegistreActivity extends AppCompatActivity {
 
         // --- Input validation (cahier des charges: sécurité) ---
         if (TextUtils.isEmpty(username)) {
-            etUsername.setError(getString(R.string.error_required));
+            FieldErrors.show(tilUsername, getString(R.string.error_required));
+            return;
+        }
+        // "@" is what tells an e-mail from a username at login
+        if (username.contains("@")) {
+            FieldErrors.show(tilUsername, getString(R.string.error_username_at));
             return;
         }
         if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError(getString(R.string.error_invalid_email));
+            FieldErrors.show(tilEmail, getString(R.string.error_invalid_email));
             return;
         }
         if (TextUtils.isEmpty(password) || password.length() < 6) {
-            etPassword.setError(getString(R.string.error_short_password));
+            FieldErrors.show(tilPassword, getString(R.string.error_short_password));
+            return;
+        }
+        if (PasswordHasher.isTooLong(password)) {
+            FieldErrors.show(tilPassword, getString(R.string.error_long_password));
             return;
         }
         if (!password.equals(confirm)) {
-            etConfirmPassword.setError(getString(R.string.error_password_mismatch));
+            FieldErrors.show(tilConfirmPassword, getString(R.string.error_password_mismatch));
             return;
         }
 
         setLoading(true);
 
-        RegisterRequest request = new RegisterRequest(email, password);
-
-        ApiClient.getApiService().register(request).enqueue(new Callback<AuthResponse>() {
-            @Override
-            public void onResponse(Call<AuthResponse> call, Response<AuthResponse> response) {
-                setLoading(false);
-                if (response.isSuccessful()) {
-                    showSuccessDialog();
-                } else {
-                    Toast.makeText(RegistreActivity.this, R.string.error_register_failed, Toast.LENGTH_SHORT).show();
-                }
-            }
-
-            @Override
-            public void onFailure(Call<AuthResponse> call, Throwable t) {
-                setLoading(false);
-                Toast.makeText(RegistreActivity.this,
-                        getString(R.string.error_network) + ": " + t.getMessage(),
-                        Toast.LENGTH_LONG).show();
-            }
+        // --- SQLite and bcrypt on a background thread (cahier des charges : traitement asynchrone) ---
+        AuthRepository accounts = new AuthRepository(this);
+        AppExecutors.diskIO(() -> {
+            AuthRepository.Registration result = accounts.register(username, email, password);
+            AppExecutors.mainThread(() -> onRegisterResult(result));
         });
+    }
+
+    private void onRegisterResult(AuthRepository.Registration result) {
+        if (isFinishing() || isDestroyed()) return; // the user left the screen in the meantime
+        setLoading(false);
+        switch (result) {
+            case USERNAME_TAKEN:
+                FieldErrors.show(tilUsername, getString(R.string.error_username_taken));
+                break;
+            case EMAIL_TAKEN:
+                FieldErrors.show(tilEmail, getString(R.string.error_email_taken));
+                break;
+            case CREATED:
+                showSuccessDialog();
+                break;
+        }
     }
 
     // --- Confirmation dialog (cahier des charges: boîte de dialogue) ---
@@ -102,8 +114,7 @@ public class RegistreActivity extends AppCompatActivity {
                 .setMessage(R.string.dialog_success_message)
                 .setCancelable(false)
                 .setPositiveButton(R.string.action_go_login, (dialog, which) -> {
-                    startActivity(new Intent(RegistreActivity.this, LoginActivity.class));
-                    finish();
+                    finish(); // the login screen is right below
                 })
                 .show();
     }

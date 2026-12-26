@@ -13,9 +13,13 @@
     <string name="error_short_password">Le mot de passe doit contenir au moins 6 caractères</string>
     <string name="error_password_mismatch">Les mots de passe ne correspondent pas</string>
     <string name="error_required">Ce champ est obligatoire</string>
+    <string name="hint_login">Nom d\'utilisateur ou e-mail</string>
+    <string name="error_username_at">Le nom d\'utilisateur ne peut pas contenir « @ »</string>
+    <string name="error_username_taken">Ce nom d\'utilisateur est déjà pris</string>
+    <string name="error_email_taken">Un compte existe déjà avec cette adresse e-mail</string>
+    <string name="error_long_password">Ce mot de passe est trop long</string>
+    <string name="action_logout">Se déconnecter</string>
     <string name="error_login_failed">Identifiants incorrects</string>
-    <string name="error_register_failed">Échec de l\'inscription</string>
-    <string name="error_network">Erreur réseau</string>
     <string name="login_success">Connexion réussie</string>
     <string name="dialog_success_title">Compte créé</string>
     <string name="dialog_success_message">Votre compte a été créé avec succès.</string>
@@ -26,7 +30,7 @@
     <string name="action_retry">Réessayer</string>
     <string name="article_image_desc">Image de l\'article</string>
     <string name="error_article_missing">Article introuvable</string>
-    <string name="source_coming_soon">Lien source : bientôt disponible</string>
+    <string name="error_no_browser">Aucune application ne peut ouvrir ce lien</string>
     <string name="action_add_favorite">Ajouter aux favoris</string>
     <string name="action_view_source">Voir la source</string>
     <!-- Phase 5 : favoris (Room) -->
@@ -43,5 +47,17 @@
     <string name="dialog_remove_favorite_named">Voulez-vous vraiment retirer « %1$s » de vos favoris ?</string>
     <string name="action_delete">Supprimer</string>
     <string name="action_cancel">Annuler</string>
+    <!-- Refonte UI : menu latéral, profil, accessibilité -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_profile">Profil</string>
+    <string name="nav_open">Ouvrir le menu</string>
+    <string name="nav_close">Fermer le menu</string>
+    <string name="nav_account_fallback">Compte Nabd</string>
+    <string name="title_profile">Mon profil</string>
+    <string name="headline_feed">À la une</string>
+    <string name="subtitle_login">Connectez-vous pour suivre l\'actualité marocaine.</string>
+    <string name="subtitle_register">Quelques informations et c\'est parti.</string>
+    <string name="article_no_content">Aucun aperçu disponible pour cet article.</string>
+    <string name="profile_favorites_count">Articles enregistrés</string>
 
 </resources>

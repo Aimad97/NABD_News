@@ -26,6 +26,11 @@ android {
             }
         }
     }
+    testOptions {
+        // Local tests run real OkHttp code, which touches a few Android classes
+        unitTests.isReturnDefaultValues = true
+        animationsDisabled = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -59,6 +64,8 @@ dependencies {
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)
 
+    // bcrypt : hachage des mots de passe
+    implementation(libs.bcrypt)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)

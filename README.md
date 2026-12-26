@@ -24,16 +24,17 @@ Projet réalisé dans le cadre du module **Développement Mobile** — 4ᵉ ann�
 
 ## ✨ Fonctionnalités
 
-- [x] **Authentification** : inscription et connexion via une API REST (JWT)
+- [x] **Authentification locale** : inscription et connexion (nom d'utilisateur ou e-mail) sur une base SQLite (Room), mots de passe hachés avec bcrypt
+- [x] **Déconnexion** depuis le menu latéral
 - [x] **Session persistante** : l'utilisateur reste connecté entre deux lancements (`SharedPreferences`)
 - [x] **Fil d'actualités** : liste des articles chargée depuis le backend (`ListView` + adaptateur personnalisé)
-- [x] **Chargement des images** des articles avec Glide
+- [x] **Images des articles** avec Glide : l'API ne fournit pas d'image, elle est donc lue dans la page de l'article (balise `og:image`), avec une image de remplacement si elle est absente ou invalide
 - [x] **Gestion des états** : chargement, liste vide, erreur réseau avec bouton « Réessayer »
 - [x] **Détail d'un article** : navigation par Intent explicite avec transmission d'un objet `Serializable`
 - [x] **Favoris hors ligne (CRUD local)** : ajout / consultation / suppression d'articles favoris avec Room (SQLite), boîte de dialogue de confirmation avant suppression
-- [x] **Menu d'options** : accès à l'écran « Mes favoris » depuis le fil d'actualités
-- [ ] Ouverture de l'article source dans le navigateur (Intent implicite) et partage
-- [ ] Menus et déconnexion
+- [x] **Navigation** : bouton « Accueil » au centre de la barre, menu latéral (Accueil, Favoris, Profil) et menu d'options (Favoris)
+- [x] **Article source** ouvert dans le navigateur (Intent implicite)
+- [ ] Partage d'un article
 - [ ] Recommandation personnalisée des articles
 
 ## 🛠️ Stack technique
@@ -45,7 +46,9 @@ Projet réalisé dans le cadre du module **Développement Mobile** — 4ᵉ ann�
 | Interface | XML Layouts, Material Components, ConstraintLayout |
 | Réseau | Retrofit 2, Gson, OkHttp 5 (+ Logging Interceptor) |
 | Images | Glide 4.16 |
-| Persistance locale | SharedPreferences (session), Room 2.8 / SQLite (favoris) |
+| Persistance locale | SharedPreferences (session), Room 2.8 / SQLite (comptes et favoris) |
+| Sécurité | bcrypt (`at.favre.lib:bcrypt`) |
+| Tests | JUnit 4, Espresso |
 | Build | Gradle (Kotlin DSL), Version Catalog (`libs.versions.toml`) |
 | Backend | [Moroccan-News-Insight-Backend](https://github.com/badrchoukri/Moroccan-News-Insight-Backend) (API REST) |
 
@@ -56,33 +59,29 @@ app/src/main/
 ├── java/com/example/nabd_news/
 │   ├── LoginActivity.java          # Écran de connexion (point d'entrée)
 │   ├── RegistreActivity.java       # Écran d'inscription
+│   ├── BaseDrawerActivity.java     # Menu latéral, bouton Accueil, déconnexion
 │   ├── MainActivity.java           # Fil d'actualités
-│   ├── ArticleDetailActivity.java  # Détail d'un article (+ ajout/retrait des favoris)
 │   ├── FavoritesActivity.java      # Liste des favoris (Room)
-│   ├── Adapter/
-│   │   ├── ArticleAdapter.java     # Adaptateur de la ListView (articles)
-│   │   └── FavoriteAdapter.java    # Adaptateur de la ListView (favoris)
-│   ├── api/
-│   │   ├── ApiClient.java          # Configuration Retrofit / OkHttp
-│   │   └── ApiService.java         # Déclaration des endpoints
-│   ├── data/                       # Room : FavoriteArticle, FavoriteDao, AppDatabase, ArticleMapper
-│   ├── model/                      # Article, ArticleListResponse, User, LoginRequest, RegisterRequest, AuthResponse
-│   └── utils/
-│       ├── AppExecutors.java       # Threads d'arrière-plan pour Room
-│       └── SessionManager.java     # Gestion de la session utilisateur
+│   ├── ProfileActivity.java        # Profil
+│   ├── ArticleDetailActivity.java  # Détail d'un article (+ ajout/retrait des favoris)
+│   ├── Adapter/                    # Adaptateurs des ListView (articles, favoris)
+│   ├── api/                        # ApiClient, ApiService (Retrofit), NewsRepository
+│   ├── data/                       # Room : comptes, favoris, AppDatabase ; AuthRepository
+│   ├── image/                      # Recherche et affichage de l'image d'un article
+│   ├── model/                      # Article, ArticleListResponse
+│   └── utils/                      # AppExecutors, SessionManager, PasswordHasher, FieldErrors
 └── res/
-    ├── layout/                     # activity_login, activity_registre, activity_main,
-    │                               # activity_article_detail, activity_favorites, item_article
-    └── menu/menu_main.xml          # Menu d'options (Favoris)
+    ├── layout/                     # Écrans, carte d'article, barre du haut, en-tête du menu
+    └── menu/                       # menu_main (options), menu_drawer (menu latéral)
 ```
 
 ## 🔌 API utilisée
 
 | Méthode | Endpoint | Description |
 |---------|----------|-------------|
-| `POST` | `/api/v1/auth/register` | Création d'un compte |
-| `POST` | `/api/v1/auth/login` | Connexion — retourne `{ access_token, token_type }` |
 | `GET` | `/api/v1/articles?page=&page_size=` | Liste paginée des articles (`{ meta, articles }`) |
+
+Cette API ne demande pas de clé.
 
 ## 🚀 Installation et lancement
 
@@ -108,6 +107,17 @@ app/src/main/
    - Appareil physique sur le même Wi-Fi : `http://<IP-locale-du-PC>:<port>/`
    - Backend déployé : `https://<votre-app>.onrender.com/`
 4. **Lancer l'application** avec ▶️ *Run 'app'*.
+
+## 🧪 Tests
+
+| Tests | Dossier | Commande |
+|-------|---------|----------|
+| Locaux (mots de passe, fil d'actualités, recherche d'image) | `app/src/test` | `./gradlew testDebugUnitTest` |
+| Sur appareil (SQLite, inscription, connexion, déconnexion, navigation, images) | `app/src/androidTest` | `./gradlew connectedDebugAndroidTest` |
+
+Dans Android Studio : clic droit sur le dossier → *Run tests*. Les tests sur appareil ferment la session en cours :
+utilisez un émulateur. Par défaut, Gradle désinstalle l'application (et ses données) après ces tests ; une option de
+`gradle.properties` l'en empêche.
 
 ## 👥 Équipe
 

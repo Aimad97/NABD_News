@@ -4,8 +4,9 @@
 
     <item
         android:id="@+id/action_favorites"
-        android:icon="@android:drawable/btn_star_big_on"
+        android:icon="@drawable/ic_star"
         android:title="@string/menu_favorites"
+        app:iconTint="@color/nabd_primary"
         app:showAsAction="ifRoom|withText" />
 
 </menu>
