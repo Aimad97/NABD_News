@@ -11,6 +11,11 @@
             android:title="@string/nav_home" />
 
         <item
+            android:id="@+id/nav_stats"
+            android:icon="@drawable/ic_stats"
+            android:title="@string/nav_stats" />
+
+        <item
             android:id="@+id/nav_favorites"
             android:icon="@drawable/ic_star"
             android:title="@string/menu_favorites" />

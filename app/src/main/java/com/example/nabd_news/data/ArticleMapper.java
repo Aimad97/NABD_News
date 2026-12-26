@@ -10,9 +10,14 @@ public final class ArticleMapper {
 
     private ArticleMapper() {}
 
+    /** Articles read in a cluster have no id: one is derived from their address, always the same. */
+    public static int favoriteId(Article article) {
+        return article.getId() != 0 || article.getUrl() == null ? article.getId() : article.getUrl().hashCode();
+    }
+
     public static FavoriteArticle toFavorite(Article article) {
         return new FavoriteArticle(
-                article.getId(),
+                favoriteId(article),
                 article.getTitle(),
                 article.getDescription(),
                 article.getContent(),

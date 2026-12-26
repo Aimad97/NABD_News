@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawerLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    tools:context=".StatsActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/nabd_background"
+        android:fitsSystemWindows="true"
+        android:orientation="vertical">
+
+        <include layout="@layout/view_toolbar" />
+
+        <TextView
+            android:id="@+id/tvHeadline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="8dp"
+            android:accessibilityHeading="true"
+            android:text="@string/title_stats"
+            android:textAppearance="@style/TextAppearance.Nabd.Headline"
+            tools:targetApi="p" />
+
+        <ProgressBar
+            android:id="@+id/progressStats"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="64dp" />
+
+        <LinearLayout
+            android:id="@+id/emptyStatsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="32dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_stats"
+                app:tint="#777777" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/error_loading_stats"
+                android:textAlignment="center"
+                android:textAppearance="@style/TextAppearance.Nabd.Body" />
+
+            <Button
+                android:id="@+id/btnRetryStats"
+                style="@style/Widget.Nabd.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/action_retry" />
+
+        </LinearLayout>
+
+        <ScrollView
+            android:id="@+id/statsContent"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="24dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.Nabd.Card"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="12dp">
+
+                            <TextView
+                                android:id="@+id/tvTotalArticles"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                tools:text="2 627"
+                                android:textAppearance="@style/TextAppearance.Nabd.Figure" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/stats_articles"
+                                android:textAppearance="@style/TextAppearance.Nabd.Meta" />
+
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.Nabd.Card"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="12dp">
+
+                            <TextView
+                                android:id="@+id/tvTotalClusters"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                tools:text="2 627"
+                                android:textAppearance="@style/TextAppearance.Nabd.Figure" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/stats_clusters"
+                                android:textAppearance="@style/TextAppearance.Nabd.Meta" />
+
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.Nabd.Card"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="12dp">
+
+                            <TextView
+                                android:id="@+id/tvTotalSources"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                tools:text="2 627"
+                                android:textAppearance="@style/TextAppearance.Nabd.Figure" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/stats_sources"
+                                android:textAppearance="@style/TextAppearance.Nabd.Meta" />
+
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                </LinearLayout>
+
+                <!-- The rows of each section are added in StatsActivity -->
+                <LinearLayout
+                    android:id="@+id/briefingSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="32dp"
+                        android:accessibilityHeading="true"
+                        android:text="@string/section_briefing"
+                        android:textAppearance="@style/TextAppearance.Nabd.Source"
+                        tools:targetApi="p" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/trendingSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="32dp"
+                        android:accessibilityHeading="true"
+                        android:text="@string/section_trending"
+                        android:textAppearance="@style/TextAppearance.Nabd.Source"
+                        tools:targetApi="p" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/languageSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="32dp"
+                        android:accessibilityHeading="true"
+                        android:text="@string/section_languages"
+                        android:textAppearance="@style/TextAppearance.Nabd.Source"
+                        tools:targetApi="p" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/publisherSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="32dp"
+                        android:accessibilityHeading="true"
+                        android:text="@string/section_publishers"
+                        android:textAppearance="@style/TextAppearance.Nabd.Source"
+                        tools:targetApi="p" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </ScrollView>
+
+    </LinearLayout>
+
+    <com.google.android.material.navigation.NavigationView
+        android:id="@+id/navigationView"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="@color/nabd_background"
+        android:fitsSystemWindows="true"
+        app:headerLayout="@layout/view_nav_header"
+        app:itemIconTint="@color/nav_item_content"
+        app:itemShapeFillColor="@color/nav_item_fill"
+        app:itemTextColor="@color/nav_item_content"
+        app:menu="@menu/menu_drawer" />
+
+</androidx.drawerlayout.widget.DrawerLayout>

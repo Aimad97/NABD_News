@@ -49,11 +49,36 @@
             app:layout_constraintTop_toBottomOf="@id/tvWelcome"
             tools:targetApi="p" />
 
+        <!-- Topic filters; hidden until the API has given the topics -->
+        <HorizontalScrollView
+            android:id="@+id/topicsScroll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:clipToPadding="false"
+            android:paddingHorizontal="24dp"
+            android:scrollbars="none"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvHeadline"
+            tools:visibility="visible">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/topicGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true" />
+
+        </HorizontalScrollView>
+
         <ListView
-            android:id="@+id/listViewArticles"
+            android:id="@+id/listViewClusters"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:clipToPadding="false"
             android:divider="@null"
             android:dividerHeight="0dp"
@@ -64,8 +89,8 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvHeadline"
-            tools:listitem="@layout/item_article" />
+            app:layout_constraintTop_toBottomOf="@id/topicsScroll"
+            tools:listitem="@layout/item_cluster" />
 
         <ProgressBar
             android:id="@+id/progressMain"
@@ -75,7 +100,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvHeadline" />
+            app:layout_constraintTop_toBottomOf="@id/topicsScroll" />
 
         <!-- Second ViewGroup type on this screen (cahier des charges: at least two) -->
         <LinearLayout
@@ -89,7 +114,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvHeadline">
+            app:layout_constraintTop_toBottomOf="@id/topicsScroll">
 
             <ImageView
                 android:layout_width="64dp"

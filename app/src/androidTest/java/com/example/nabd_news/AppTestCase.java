@@ -14,8 +14,6 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
 
 import com.example.nabd_news.api.ApiClient;
-import com.example.nabd_news.data.AppDatabase;
-import com.example.nabd_news.data.UserAccount;
 import com.example.nabd_news.utils.SessionManager;
 
 import org.junit.After;
@@ -30,32 +28,39 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
+import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
  * Base of the screen tests. The app runs for real, but its news feed comes from a
- * LocalServer, so the tests do not depend on the network or on today's articles.
+ * LocalServer, so the tests do not depend on the network or on today's news.
  */
 public abstract class AppTestCase {
 
     private static final long TIMEOUT_MS = 10_000;
+    protected static final String FEED = "/api/v1/clusters";
 
     protected final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     protected final Context context = instrumentation.getTargetContext();
     protected final SessionManager session = new SessionManager(context);
-    /** Not used by anyone else in the app's database, which the tests share. */
-    protected final String username = "test_" + System.currentTimeMillis();
-    protected final String email = username + "@example.com";
+    protected final String email = "test@example.com";
     protected LocalServer server;
+    /** Session of whoever uses this device, given back after each test. */
+    private String savedToken, savedUsername;
 
     @Before
     public final void prepare() throws Exception {
+        savedToken = session.getToken();
+        savedUsername = session.getUsername();
         session.clear();
         server = new LocalServer();
-        serveFeed("{\"articles\":[" + articleJson(1, "Premier article") + ","
-                + articleJson(2, "Deuxième article") + "]}");
+        serve("/api/v1/clusters/topics", "[\"Tous\",\"Sport\",\"Politique\"]");
+        serve(FEED, page(1, 1, clusterJson(1, "Premier événement"), clusterJson(2, "Deuxième événement")));
+        serve(FEED + "/1", detailJson(1, "Premier événement"));
         useServer(new Retrofit.Builder()
                 .baseUrl(server.url("/"))
                 .addConverterFactory(GsonConverterFactory.create())
@@ -68,24 +73,53 @@ public abstract class AppTestCase {
         useServer(null); // ApiClient builds the real one again when needed
         server.close();
         session.clear();
-        AppDatabase.getInstance(context).getOpenHelper().getWritableDatabase()
-                .execSQL("DELETE FROM users WHERE username = ?", new Object[]{username});
+        if (savedToken != null) session.saveSession(savedToken, savedUsername);
     }
 
-    protected void serveFeed(String json) {
-        server.on("/api/v1/articles", 200, "application/json", json);
+    protected void serve(String path, String json) {
+        server.on(path, 200, "application/json", json);
     }
 
-    protected String articleJson(int id, String title) {
-        return "{\"id\":" + id + ",\"title\":\"" + title + "\",\"source\":\"Medias24\",\"url\":\""
-                + server.url("/article/" + id) + "\",\"published_date\":\"2026-05-14\"}";
+    protected static String page(int page, int pages, String... clusters) {
+        return "{\"meta\":{\"page\":" + page + ",\"pages\":" + pages + "},\"clusters\":["
+                + String.join(",", clusters) + "]}";
     }
 
-    /** Creates the test account directly and opens the feed as that user. */
+    protected static String clusterJson(int id, String headline) {
+        return "{" + fields(id, headline) + "}";
+    }
+
+    /** The cluster with its only article, whose address is {@link #articleUrl()}. */
+    protected String detailJson(int id, String headline) {
+        return "{" + fields(id, headline) + ",\"articles\":[{\"title\":\"Article lié\",\"source\":\"Medias24\","
+                + "\"url\":\"" + articleUrl() + "\",\"image_url\":\"\",\"published_date\":\"2999-01-01\","
+                + "\"scraped_at\":\"\",\"body_preview\":\"Début du texte\"}]}";
+    }
+
+    protected String articleUrl() {
+        return server.url("/article/1");
+    }
+
+    private static String fields(int id, String headline) {
+        return "\"cluster_id\":" + id + ",\"topic_label\":\"Sport\",\"category\":\"Sport\",\"keywords\":\"Football\","
+                + "\"headline\":\"" + headline + "\",\"article_count\":5,"
+                + "\"sources\":[\"Hespress\",\"Le360\",\"Medias24\",\"Telquel\"],\"ai_summary\":\"Résumé " + id + "\","
+                + "\"image_url\":null,\"published_at\":\"2026-01-02 10:00:00\"";
+    }
+
+    /** From the feed to the detail of its first cluster, articles included. */
+    protected void openFirstCluster() {
+        eventually(() -> onView(withText("Premier événement")).check(matches(isDisplayed())));
+        onView(withText("Premier événement")).perform(click());
+        eventually(() -> assertTrue(resumed() instanceof ClusterDetailActivity));
+        eventually(() -> assertEquals("header, article, footer", 3, resumed()
+                .<android.widget.ListView>findViewById(R.id.listViewClusterArticles).getCount()));
+        instrumentation.waitForIdleSync();
+    }
+
+    /** Opens the feed with a session already saved. */
     protected Activity openFeedLoggedIn() {
-        long id = AppDatabase.getInstance(context).userDao()
-                .insert(new UserAccount(0, username, email, "unused"));
-        session.saveSession(id, username);
+        session.saveSession("test-token", email);
         return open(new Intent(context, MainActivity.class));
     }
 

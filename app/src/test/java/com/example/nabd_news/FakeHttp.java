@@ -5,12 +5,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Protocol;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
+import okio.Buffer;
 
 /**
  * An OkHttpClient that answers from a table instead of the network. Everything above it
@@ -27,6 +30,8 @@ public class FakeHttp {
 
     private final Map<String, Canned> answers = new HashMap<>();
     public final List<String> requested = new ArrayList<>();
+    /** "path | Authorization | body" of each POST. */
+    public final BlockingQueue<String> posted = new LinkedBlockingQueue<>();
 
     public FakeHttp on(String url, int code, String contentType, String body) {
         Canned canned = new Canned();
@@ -42,6 +47,12 @@ public class FakeHttp {
             String url = chain.request().url().toString();
             synchronized (requested) {
                 requested.add(url);
+            }
+            if (chain.request().body() != null) {
+                Buffer body = new Buffer();
+                chain.request().body().writeTo(body);
+                posted.add(chain.request().url().encodedPath() + " | "
+                        + chain.request().header("Authorization") + " | " + body.readUtf8());
             }
             Canned canned = answers.get(url);
             if (canned == null) {

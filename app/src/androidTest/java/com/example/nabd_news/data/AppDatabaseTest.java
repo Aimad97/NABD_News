@@ -1,6 +1,7 @@
 package com.example.nabd_news.data;
 
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -16,7 +17,6 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /** The database file: creation on first run, and upgrade from the previous version. */
@@ -45,39 +45,50 @@ public class AppDatabaseTest {
         assertFalse(file.exists());
 
         database = AppDatabase.open(context, NAME);
-        database.userDao().insert(new UserAccount(0, "aimad", "a@example.com", "hash"));
+        assertTrue(database.favoriteDao().getAll().isEmpty());
 
         assertTrue(file.exists());
     }
 
     @Test
-    public void accountsSurviveClosingTheDatabase() {
-        database = AppDatabase.open(context, NAME);
-        database.userDao().insert(new UserAccount(0, "aimad", "a@example.com", "hash"));
-        database.close();
-
-        database = AppDatabase.open(context, NAME);
-        assertNotNull(database.userDao().findByLogin("aimad"));
+    public void upgradeFromVersion1KeepsFavorites() {
+        createOldDatabase(1);
+        assertFavoriteKept();
     }
 
     @Test
-    public void upgradeFromVersion1KeepsFavorites() {
-        // The table exactly as version 1 of the app created it
+    public void upgradeFromVersion2KeepsFavoritesAndRemovesAccounts() {
+        createOldDatabase(2);
+        assertFavoriteKept();
+        try (Cursor users = database.query("SELECT name FROM sqlite_master WHERE name = 'users'", null)) {
+            assertEquals(0, users.getCount());
+        }
+    }
+
+    /** The tables exactly as the older versions of the app created them. */
+    private void createOldDatabase(int version) {
         File file = context.getDatabasePath(NAME);
         file.getParentFile().mkdirs();
-        SQLiteDatabase v1 = SQLiteDatabase.openOrCreateDatabase(file, null);
-        v1.execSQL("CREATE TABLE IF NOT EXISTS `favorite_articles` (`id` INTEGER NOT NULL, "
+        SQLiteDatabase old = SQLiteDatabase.openOrCreateDatabase(file, null);
+        old.execSQL("CREATE TABLE IF NOT EXISTS `favorite_articles` (`id` INTEGER NOT NULL, "
                 + "`title` TEXT, `description` TEXT, `content` TEXT, `imageUrl` TEXT, "
                 + "`publishedAt` TEXT, `sourceName` TEXT, `url` TEXT, PRIMARY KEY(`id`))");
-        v1.execSQL("INSERT INTO favorite_articles (id, title) VALUES (42, 'Gardé')");
-        v1.setVersion(1);
-        v1.close();
+        old.execSQL("INSERT INTO favorite_articles (id, title) VALUES (42, 'Gardé')");
+        if (version == 2) {
+            old.execSQL("CREATE TABLE IF NOT EXISTS `users` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`username` TEXT NOT NULL COLLATE NOCASE, `email` TEXT NOT NULL COLLATE NOCASE, "
+                    + "`password_hash` TEXT NOT NULL)");
+            old.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_users_username` ON `users` (`username`)");
+            old.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_users_email` ON `users` (`email`)");
+        }
+        old.setVersion(version);
+        old.close();
+    }
 
+    private void assertFavoriteKept() {
         database = AppDatabase.open(context, NAME);
-
         List<FavoriteArticle> favorites = database.favoriteDao().getAll();
         assertEquals(1, favorites.size());
         assertEquals("Gardé", favorites.get(0).getTitle());
-        assertTrue(database.userDao().insert(new UserAccount(0, "aimad", "a@example.com", "hash")) > 0);
     }
 }

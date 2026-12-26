@@ -22,12 +22,13 @@ public interface FavoriteDao {
     @Delete
     void delete(FavoriteArticle favorite);
 
-    @Query("DELETE FROM favorite_articles WHERE id = :articleId")
-    void deleteById(int articleId);
+    /** The address also counts: the same article has an id in the article list but none in a cluster. */
+    @Query("DELETE FROM favorite_articles WHERE id = :articleId OR url = :url")
+    void deleteArticle(int articleId, String url);
 
-    @Query("SELECT * FROM favorite_articles ORDER BY id DESC")
+    @Query("SELECT * FROM favorite_articles ORDER BY publishedAt DESC, id DESC")
     List<FavoriteArticle> getAll();
 
-    @Query("SELECT EXISTS(SELECT 1 FROM favorite_articles WHERE id = :articleId)")
-    boolean isFavorite(int articleId);
+    @Query("SELECT EXISTS(SELECT 1 FROM favorite_articles WHERE id = :articleId OR url = :url)")
+    boolean isFavorite(int articleId, String url);
 }

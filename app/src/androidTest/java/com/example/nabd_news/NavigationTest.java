@@ -36,18 +36,20 @@ import static org.junit.Assert.assertTrue;
 @RunWith(AndroidJUnit4.class)
 public class NavigationTest extends AppTestCase {
 
-    /** Far from real ids, so the user's favorites are left alone; the list shows it first. */
+    /** Far from real ids, so the user's favorites are left alone. */
     private static final int ARTICLE_ID = 2_000_000_000;
 
     @After
     public void removeTestFavorite() {
-        AppDatabase.getInstance(context).favoriteDao().deleteById(ARTICLE_ID);
+        AppDatabase.getInstance(context).favoriteDao().deleteArticle(ARTICLE_ID, null);
     }
 
     @Test
     public void homeIsInTheCenterOfTheBarOnEveryScreen() {
         Activity feed = openFeedLoggedIn();
         assertHomeCentered(feed);
+        openFromDrawer(R.string.nav_stats, R.string.title_stats);
+        assertHomeCentered(resumed());
         openFromDrawer(R.string.menu_favorites, R.string.title_favorites);
         assertHomeCentered(resumed());
         openFromDrawer(R.string.nav_profile, R.string.title_profile);
@@ -79,11 +81,12 @@ public class NavigationTest extends AppTestCase {
     }
 
     @Test
-    public void homeFromAnArticleClosesIt() {
+    public void homeFromAnArticleClosesEverythingAboveTheFeed() {
         Activity feed = openFeedLoggedIn();
-        eventually(() -> onView(withText("Premier article")).check(matches(isDisplayed())));
-        onView(withText("Premier article")).perform(click());
-        eventually(() -> onView(withId(R.id.tvDetailTitle)).check(matches(withText("Premier article"))));
+        openFirstCluster();
+        assertHomeCentered(resumed());
+        context.startActivity(detail(null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        eventually(() -> onView(withId(R.id.tvDetailTitle)).check(matches(withText("Favori de test"))));
         assertHomeCentered(resumed());
 
         onView(withId(R.id.btnHome)).perform(click());
@@ -93,13 +96,10 @@ public class NavigationTest extends AppTestCase {
 
     @Test
     public void sourceButtonOpensTheArticleInTheBrowser() {
-        openFeedLoggedIn();
-        eventually(() -> onView(withText("Premier article")).check(matches(isDisplayed())));
-        onView(withText("Premier article")).perform(click());
-        eventually(() -> onView(withId(R.id.btnSource)).check(matches(isDisplayed())));
+        open(detail("https://example.com/a"));
 
         IntentFilter web = new IntentFilter(Intent.ACTION_VIEW);
-        web.addDataScheme("http");
+        web.addDataScheme("https");
         Instrumentation.ActivityMonitor browser = instrumentation.addMonitor(web, null, true); // blocks it
         try {
             onView(withId(R.id.btnSource)).perform(click());
@@ -131,13 +131,13 @@ public class NavigationTest extends AppTestCase {
         onView(withText("Favori de test")).perform(longClick());
         eventually(() -> onView(withText(R.string.action_delete)).check(matches(isDisplayed())));
         onView(withText(R.string.action_delete)).perform(click());
-        eventually(() -> assertFalse(AppDatabase.getInstance(context).favoriteDao().isFavorite(ARTICLE_ID)));
+        eventually(() -> assertFalse(AppDatabase.getInstance(context).favoriteDao().isFavorite(ARTICLE_ID, null)));
     }
 
     private Intent detail(String url) {
         return new Intent(context, ArticleDetailActivity.class).putExtra(
                 ArticleDetailActivity.EXTRA_ARTICLE, new com.example.nabd_news.model.Article(
-                        ARTICLE_ID, "Favori de test", null, null, null, "2026-05-14", "Medias24", url));
+                        ARTICLE_ID, "Favori de test", null, null, null, "2999-01-01", "Medias24", url));
     }
 
     private void openFromDrawer(int entry, int headline) {

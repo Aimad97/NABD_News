@@ -69,21 +69,6 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/hint_username"
-                            android:textAppearance="@style/TextAppearance.Nabd.Meta" />
-
-                        <TextView
-                            android:id="@+id/tvProfileUsername"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textAppearance="@style/TextAppearance.Nabd.Body"
-                            tools:text="badr" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
                             android:text="@string/hint_email"
                             android:textAppearance="@style/TextAppearance.Nabd.Meta" />
 

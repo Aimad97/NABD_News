@@ -9,14 +9,20 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.nabd_news.data.AuthRepository;
-import com.example.nabd_news.utils.AppExecutors;
+import com.example.nabd_news.api.ApiClient;
+import com.example.nabd_news.model.AuthResponse;
+import com.example.nabd_news.model.RegisterRequest;
 import com.example.nabd_news.utils.FieldErrors;
-import com.example.nabd_news.utils.PasswordHasher;
 import com.google.android.material.textfield.TextInputLayout;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class RegistreActivity extends AppCompatActivity {
 
@@ -59,21 +65,12 @@ public class RegistreActivity extends AppCompatActivity {
             FieldErrors.show(tilUsername, getString(R.string.error_required));
             return;
         }
-        // "@" is what tells an e-mail from a username at login
-        if (username.contains("@")) {
-            FieldErrors.show(tilUsername, getString(R.string.error_username_at));
-            return;
-        }
         if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             FieldErrors.show(tilEmail, getString(R.string.error_invalid_email));
             return;
         }
         if (TextUtils.isEmpty(password) || password.length() < 6) {
             FieldErrors.show(tilPassword, getString(R.string.error_short_password));
-            return;
-        }
-        if (PasswordHasher.isTooLong(password)) {
-            FieldErrors.show(tilPassword, getString(R.string.error_long_password));
             return;
         }
         if (!password.equals(confirm)) {
@@ -83,28 +80,28 @@ public class RegistreActivity extends AppCompatActivity {
 
         setLoading(true);
 
-        // --- SQLite and bcrypt on a background thread (cahier des charges : traitement asynchrone) ---
-        AuthRepository accounts = new AuthRepository(this);
-        AppExecutors.diskIO(() -> {
-            AuthRepository.Registration result = accounts.register(username, email, password);
-            AppExecutors.mainThread(() -> onRegisterResult(result));
-        });
-    }
+        // The backend identifies accounts by e-mail only: it has no field for the username
+        ApiClient.getApiService().register(new RegisterRequest(email, password)).enqueue(new Callback<AuthResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<AuthResponse> call, @NonNull Response<AuthResponse> response) {
+                if (isFinishing() || isDestroyed()) return; // the user left the screen in the meantime
+                setLoading(false);
+                if (response.isSuccessful()) {
+                    showSuccessDialog();
+                } else if (response.code() == 400 || response.code() == 409) {
+                    FieldErrors.show(tilEmail, getString(R.string.error_email_taken));
+                } else {
+                    Toast.makeText(RegistreActivity.this, R.string.error_register_failed, Toast.LENGTH_LONG).show();
+                }
+            }
 
-    private void onRegisterResult(AuthRepository.Registration result) {
-        if (isFinishing() || isDestroyed()) return; // the user left the screen in the meantime
-        setLoading(false);
-        switch (result) {
-            case USERNAME_TAKEN:
-                FieldErrors.show(tilUsername, getString(R.string.error_username_taken));
-                break;
-            case EMAIL_TAKEN:
-                FieldErrors.show(tilEmail, getString(R.string.error_email_taken));
-                break;
-            case CREATED:
-                showSuccessDialog();
-                break;
-        }
+            @Override
+            public void onFailure(@NonNull Call<AuthResponse> call, @NonNull Throwable t) {
+                if (isFinishing() || isDestroyed()) return;
+                setLoading(false);
+                Toast.makeText(RegistreActivity.this, R.string.error_network, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     // --- Confirmation dialog (cahier des charges: boîte de dialogue) ---

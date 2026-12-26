@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and older. Everything is backed up (accounts and favorites) except the
+<!-- Android 11 and older. Everything is backed up (favorites) except the
      session: after a restore, the user logs in again. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="nabd_session.xml" />

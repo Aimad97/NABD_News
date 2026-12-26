@@ -52,6 +52,16 @@
             android:exported="false"
             android:parentActivityName=".MainActivity"
             android:theme="@style/Theme.Nabd_NEWS.NoActionBar" />
+        <activity
+            android:name=".ClusterDetailActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.Nabd_NEWS.NoActionBar" />
+        <activity
+            android:name=".StatsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.Nabd_NEWS.NoActionBar" />
     </application>
 
 </manifest>

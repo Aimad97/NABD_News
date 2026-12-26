@@ -32,6 +32,8 @@ class LocalServer implements Closeable {
     private final ServerSocket socket;
     private final Map<String, Answer> answers = new ConcurrentHashMap<>();
     final List<String> requested = new CopyOnWriteArrayList<>();
+    /** Body of the last request to each path. */
+    final Map<String, String> bodies = new ConcurrentHashMap<>();
 
     LocalServer() throws IOException {
         socket = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
@@ -44,6 +46,7 @@ class LocalServer implements Closeable {
         return "http://127.0.0.1:" + socket.getLocalPort() + path;
     }
 
+    /** @param path with its query to answer that one only, or without to answer all the others */
     void on(String path, int code, String type, byte[] body) {
         answers.put(path, new Answer(code, type, body));
     }
@@ -58,9 +61,19 @@ class LocalServer implements Closeable {
                 BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()));
                 String first = in.readLine();
                 if (first == null) continue;
-                for (String line; (line = in.readLine()) != null && !line.isEmpty(); ) { /* headers */ }
-                String path = first.split(" ")[1].split("\\?")[0];
-                Answer answer = answers.get(path);
+                int length = 0;
+                for (String line; (line = in.readLine()) != null && !line.isEmpty(); ) {
+                    if (line.toLowerCase().startsWith("content-length:")) {
+                        length = Integer.parseInt(line.substring(15).trim());
+                    }
+                }
+                char[] body = new char[length];
+                for (int read = 0, n; read < length && (n = in.read(body, read, length - read)) != -1; ) read += n;
+                String target = first.split(" ")[1];
+                String path = target.split("\\?")[0];
+                bodies.put(path, new String(body));
+                Answer answer = answers.get(target);
+                if (answer == null) answer = answers.get(path);
                 if (answer == null) answer = new Answer(404, "text/html", new byte[0]);
                 OutputStream out = client.getOutputStream();
                 out.write(("HTTP/1.1 " + answer.code + " Test\r\nContent-Type: " + answer.type

@@ -1,10 +1,6 @@
 package com.example.nabd_news;
 
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
-import android.webkit.URLUtil;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -13,12 +9,17 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.nabd_news.api.ApiClient;
+import com.example.nabd_news.api.InteractionTracker;
 import com.example.nabd_news.data.AppDatabase;
 import com.example.nabd_news.data.ArticleMapper;
 import com.example.nabd_news.data.FavoriteDao;
 import com.example.nabd_news.image.ArticleImages;
 import com.example.nabd_news.model.Article;
 import com.example.nabd_news.utils.AppExecutors;
+import com.example.nabd_news.utils.Browser;
+import com.example.nabd_news.utils.Dates;
+import com.example.nabd_news.utils.SessionManager;
 
 public class ArticleDetailActivity extends AppCompatActivity {
 
@@ -29,6 +30,9 @@ public class ArticleDetailActivity extends AppCompatActivity {
     private ImageView imgDetail;
     private TextView tvDetailTitle, tvDetailMeta, tvDetailContent;
     private Button btnFavorite, btnSource;
+
+    /** The API cuts previews at this length. */
+    private static final int PREVIEW_LENGTH = 500;
 
     private Article article;
     private FavoriteDao favoriteDao;
@@ -78,24 +82,21 @@ public class ArticleDetailActivity extends AppCompatActivity {
             }
         });
 
-        btnSource.setEnabled(URLUtil.isNetworkUrl(article.getUrl()));
-        btnSource.setOnClickListener(v -> openSource());
-    }
-
-    // Implicit Intent: the browser (or the news site's own app) opens the original article
-    private void openSource() {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(article.getUrl())));
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, R.string.error_no_browser, Toast.LENGTH_SHORT).show();
-        }
+        btnSource.setEnabled(Browser.canOpen(article.getUrl()));
+        btnSource.setOnClickListener(v -> {
+            if (article.getClusterId() != null) {
+                new InteractionTracker(ApiClient.getApiService(), new SessionManager(this)::getToken)
+                        .sourceVisited(article.getClusterId());
+            }
+            Browser.open(this, article.getUrl());
+        });
     }
 
     // READ : is this article already saved? (background thread → UI thread)
     private void checkFavoriteState() {
-        final int articleId = article.getId();
+        final int articleId = ArticleMapper.favoriteId(article);
         AppExecutors.diskIO(() -> {
-            boolean saved = favoriteDao.isFavorite(articleId);
+            boolean saved = favoriteDao.isFavorite(articleId, article.getUrl());
             AppExecutors.mainThread(() -> {
                 isFavorite = saved;
                 updateFavoriteButton();
@@ -130,9 +131,9 @@ public class ArticleDetailActivity extends AppCompatActivity {
 
     private void removeFavorite() {
         btnFavorite.setEnabled(false);
-        final int articleId = article.getId();
+        final int articleId = ArticleMapper.favoriteId(article);
         AppExecutors.diskIO(() -> {
-            favoriteDao.deleteById(articleId);
+            favoriteDao.deleteArticle(articleId, article.getUrl());
             AppExecutors.mainThread(() -> {
                 isFavorite = false;
                 updateFavoriteButton();
@@ -155,7 +156,7 @@ public class ArticleDetailActivity extends AppCompatActivity {
         }
         if (article.getPublishedAt() != null && !article.getPublishedAt().isEmpty()) {
             if (meta.length() > 0) meta.append("  ·  ");
-            meta.append(article.getPublishedAt());
+            meta.append(Dates.day(article.getPublishedAt()));
         }
         tvDetailMeta.setText(meta.toString());
 
@@ -167,7 +168,7 @@ public class ArticleDetailActivity extends AppCompatActivity {
         if (body == null || body.isEmpty()) {
             tvDetailContent.setText(R.string.article_no_content);
         } else {
-            tvDetailContent.setText(body);
+            tvDetailContent.setText(body.length() == PREVIEW_LENGTH ? body + "…" : body);
         }
 
         ArticleImages.into(imgDetail, article.getImageUrl(), article.getUrl());

@@ -69,17 +69,17 @@
             app:layout_constraintWidth_max="480dp">
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilLogin"
+                android:id="@+id/tilEmail"
                 style="@style/Widget.Nabd.TextInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/hint_login">
+                android:hint="@string/hint_email">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etLogin"
+                    android:id="@+id/etEmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:autofillHints="username,emailAddress"
+                    android:autofillHints="emailAddress"
                     android:imeOptions="actionNext"
                     android:inputType="textEmailAddress"
                     android:maxLines="1"

@@ -4,14 +4,14 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * Lightweight persistence for the logged-in state.
+ * Lightweight persistence for the logged-in state and auth token.
  * This is what lets LoginActivity skip straight to MainActivity on the
  * next launch instead of asking the user to log in again.
  */
 public class SessionManager {
 
     private static final String PREF_NAME = "nabd_session";
-    private static final String KEY_USER_ID = "user_id";
+    private static final String KEY_TOKEN = "token";
     private static final String KEY_USERNAME = "username";
     private static final String KEY_LOGGED_IN = "is_logged_in";
 
@@ -22,23 +22,21 @@ public class SessionManager {
                 .getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
-    /** @param userId id of the account in the local database */
-    public void saveSession(long userId, String username) {
+    public void saveSession(String token, String username) {
         prefs.edit()
-                .clear() // drops the backend token that older versions stored
-                .putLong(KEY_USER_ID, userId)
+                .putString(KEY_TOKEN, token)
                 .putString(KEY_USERNAME, username)
                 .putBoolean(KEY_LOGGED_IN, true)
                 .apply();
     }
 
-    /** A session from before local accounts has no user id: that user has to log in again. */
+    /** Without a token (accounts that existed only on the phone), the user has to log in again. */
     public boolean isLoggedIn() {
-        return prefs.getBoolean(KEY_LOGGED_IN, false) && prefs.contains(KEY_USER_ID);
+        return prefs.getBoolean(KEY_LOGGED_IN, false) && getToken() != null;
     }
 
-    public long getUserId() {
-        return prefs.getLong(KEY_USER_ID, 0);
+    public String getToken() {
+        return prefs.getString(KEY_TOKEN, null);
     }
 
     public String getUsername() {

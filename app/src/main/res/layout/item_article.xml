@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Card row shared by the feed and the favorites list. The outer FrameLayout only
+<!-- Card row shared by the articles of an event and the favorites list. The outer FrameLayout only
      carries the spacing between cards, because ListView ignores margins on its rows. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -65,7 +65,20 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.Nabd.Meta"
-                    tools:text="2026-12-26" />
+                    tools:text="26 déc. 2026" />
+
+                <!-- Not focusable: the row itself must stay clickable in the ListView -->
+                <Button
+                    android:id="@+id/btnReadSource"
+                    style="@style/Widget.Nabd.Button.Link"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="0dp"
+                    android:text="@string/action_read_article"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
 
             </LinearLayout>
 

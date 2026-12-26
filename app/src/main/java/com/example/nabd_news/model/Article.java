@@ -5,7 +5,8 @@ import com.google.gson.annotations.SerializedName;
 import java.io.Serializable;
 
 /**
- * Matches ArticleRow from the Moroccan News Discovery API (/api/v1/articles).
+ * An article of the Moroccan News Discovery API: ArticleRow (/api/v1/articles) or ArticleDetail
+ * (articles of a cluster), which has an image and a preview but neither id nor cluster_id.
  */
 public class Article implements Serializable {
     private int id;
@@ -26,10 +27,15 @@ public class Article implements Serializable {
     @SerializedName("run_at")
     private String runAt;
 
-    // Optional fields kept for UI compatibility if populated later
+    /** First 500 characters of the article. */
+    @SerializedName("body_preview")
     private String description;
-    private String content;
+
+    @SerializedName("image_url")
     private String imageUrl;
+
+    // Not sent by the API; kept because saved favorites have it
+    private String content;
 
     // No-arg constructor: used by Gson when deserializing the backend JSON.
     public Article() {
@@ -51,10 +57,11 @@ public class Article implements Serializable {
 
     public int getId() { return id; }
     public Integer getClusterId() { return clusterId; }
+    public void setClusterId(int clusterId) { this.clusterId = clusterId; }
     public String getTitle() { return title; }
     public String getSourceName() { return source; }
     public String getUrl() { return url; }
-    public String getPublishedAt() { return publishedDate != null ? publishedDate : scrapedAt; }
+    public String getPublishedAt() { return publishedDate != null && !publishedDate.isEmpty() ? publishedDate : scrapedAt; }
     public String getScrapedAt() { return scrapedAt; }
     public String getRunAt() { return runAt; }
     public String getDescription() { return description; }

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything above the articles in the detail of an event. The content can be hidden,
+     but the outer view cannot: ListView keeps the height of a hidden header. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:id="@+id/clusterHeaderContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="4dp">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imgClusterDetail"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:contentDescription="@string/article_image_desc"
+                android:scaleType="centerCrop"
+                app:layout_constraintDimensionRatio="H,16:9"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHeight_max="360dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Nabd.Hero"
+                tools:src="@drawable/placeholder_article" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            android:id="@+id/tvClusterDetailTopic"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            tools:text="Politique"
+            android:textAppearance="@style/TextAppearance.Nabd.Source" />
+
+        <TextView
+            android:id="@+id/tvClusterDetailTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:accessibilityHeading="true"
+            tools:targetApi="p"
+            tools:text="Titre de l'événement"
+            android:textAppearance="@style/TextAppearance.Nabd.Headline" />
+
+        <TextView
+            android:id="@+id/tvClusterDetailMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            tools:text="5 articles  ·  Il y a 2 h"
+            android:textAppearance="@style/TextAppearance.Nabd.Meta" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Nabd.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/label_summary"
+                    android:textAppearance="@style/TextAppearance.Nabd.Source"
+                    tools:targetApi="p" />
+
+                <TextView
+                    android:id="@+id/tvClusterDetailSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="4dp"
+                    tools:text="Résumé IA complet"
+                    android:textAppearance="@style/TextAppearance.Nabd.Body" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/label_sources"
+            android:textAppearance="@style/TextAppearance.Nabd.Source"
+            tools:targetApi="p" />
+
+        <TextView
+            android:id="@+id/tvClusterDetailSources"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            tools:text="Hespress  ·  Le360"
+            android:textAppearance="@style/TextAppearance.Nabd.Body" />
+
+        <LinearLayout
+            android:id="@+id/clusterKeywordsSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:accessibilityHeading="true"
+                android:text="@string/label_keywords"
+                android:textAppearance="@style/TextAppearance.Nabd.Source"
+                tools:targetApi="p" />
+
+            <TextView
+                android:id="@+id/tvClusterDetailKeywords"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                tools:text="Économie"
+                android:textAppearance="@style/TextAppearance.Nabd.Body" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityHeading="true"
+            android:text="@string/label_articles"
+            android:textAppearance="@style/TextAppearance.Nabd.Source"
+            tools:targetApi="p" />
+
+    </LinearLayout>
+
+</FrameLayout>

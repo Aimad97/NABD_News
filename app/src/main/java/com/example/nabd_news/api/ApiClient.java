@@ -22,7 +22,8 @@ public class ApiClient {
     public static synchronized Retrofit getClient() {
         if (retrofit == null) {
             HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-            logging.setLevel(HttpLoggingInterceptor.Level.BODY);
+            // Not BODY: it would write passwords and tokens to Logcat
+            logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
 
             OkHttpClient client = createOkHttpClient(logging);
 

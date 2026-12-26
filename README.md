@@ -24,15 +24,17 @@ Projet réalisé dans le cadre du module **Développement Mobile** — 4ᵉ ann�
 
 ## ✨ Fonctionnalités
 
-- [x] **Authentification locale** : inscription et connexion (nom d'utilisateur ou e-mail) sur une base SQLite (Room), mots de passe hachés avec bcrypt
+- [x] **Authentification** : inscription et connexion via une API REST (JWT)
 - [x] **Déconnexion** depuis le menu latéral
 - [x] **Session persistante** : l'utilisateur reste connecté entre deux lancements (`SharedPreferences`)
-- [x] **Fil d'actualités** : liste des articles chargée depuis le backend (`ListView` + adaptateur personnalisé)
-- [x] **Images des articles** avec Glide : l'API ne fournit pas d'image, elle est donc lue dans la page de l'article (balise `og:image`), avec une image de remplacement si elle est absente ou invalide
+- [x] **Fil d'événements** : les articles sont regroupés en clusters (image, thème, résumé IA, sources), avec filtres par thème et chargement page par page
+- [x] **Détail d'un événement** : résumé complet, mots-clés, sources et articles liés
+- [x] **Statistiques** : totaux, essentiel du jour, thèmes, langues et médias
+- [x] **Images des articles** avec Glide : celle de l'API, sinon celle de la page de l'article (balise `og:image`), sinon une image de remplacement
 - [x] **Gestion des états** : chargement, liste vide, erreur réseau avec bouton « Réessayer »
 - [x] **Détail d'un article** : navigation par Intent explicite avec transmission d'un objet `Serializable`
 - [x] **Favoris hors ligne (CRUD local)** : ajout / consultation / suppression d'articles favoris avec Room (SQLite), boîte de dialogue de confirmation avant suppression
-- [x] **Navigation** : bouton « Accueil » au centre de la barre, menu latéral (Accueil, Favoris, Profil) et menu d'options (Favoris)
+- [x] **Navigation** : bouton « Accueil » au centre de la barre, menu latéral (Accueil, Statistiques, Favoris, Profil) et menu d'options (Favoris)
 - [x] **Article source** ouvert dans le navigateur (Intent implicite)
 - [ ] Partage d'un article
 - [ ] Recommandation personnalisée des articles
@@ -46,8 +48,7 @@ Projet réalisé dans le cadre du module **Développement Mobile** — 4ᵉ ann�
 | Interface | XML Layouts, Material Components, ConstraintLayout |
 | Réseau | Retrofit 2, Gson, OkHttp 5 (+ Logging Interceptor) |
 | Images | Glide 4.16 |
-| Persistance locale | SharedPreferences (session), Room 2.8 / SQLite (comptes et favoris) |
-| Sécurité | bcrypt (`at.favre.lib:bcrypt`) |
+| Persistance locale | SharedPreferences (session), Room 2.8 / SQLite (favoris) |
 | Tests | JUnit 4, Espresso |
 | Build | Gradle (Kotlin DSL), Version Catalog (`libs.versions.toml`) |
 | Backend | [Moroccan-News-Insight-Backend](https://github.com/badrchoukri/Moroccan-News-Insight-Backend) (API REST) |
@@ -60,16 +61,18 @@ app/src/main/
 │   ├── LoginActivity.java          # Écran de connexion (point d'entrée)
 │   ├── RegistreActivity.java       # Écran d'inscription
 │   ├── BaseDrawerActivity.java     # Menu latéral, bouton Accueil, déconnexion
-│   ├── MainActivity.java           # Fil d'actualités
+│   ├── MainActivity.java           # Fil d'événements (clusters)
+│   ├── ClusterDetailActivity.java  # Détail d'un événement et ses articles
+│   ├── StatsActivity.java          # Statistiques
 │   ├── FavoritesActivity.java      # Liste des favoris (Room)
 │   ├── ProfileActivity.java        # Profil
 │   ├── ArticleDetailActivity.java  # Détail d'un article (+ ajout/retrait des favoris)
-│   ├── Adapter/                    # Adaptateurs des ListView (articles, favoris)
-│   ├── api/                        # ApiClient, ApiService (Retrofit), NewsRepository
-│   ├── data/                       # Room : comptes, favoris, AppDatabase ; AuthRepository
+│   ├── Adapter/                    # Adaptateurs des ListView (clusters, articles, favoris)
+│   ├── api/                        # ApiClient, ApiService (Retrofit), NewsRepository, InteractionTracker
+│   ├── data/                       # Room : favoris, AppDatabase
 │   ├── image/                      # Recherche et affichage de l'image d'un article
-│   ├── model/                      # Article, ArticleListResponse
-│   └── utils/                      # AppExecutors, SessionManager, PasswordHasher, FieldErrors
+│   ├── model/                      # Schémas JSON de l'API
+│   └── utils/                      # AppExecutors, SessionManager, FieldErrors
 └── res/
     ├── layout/                     # Écrans, carte d'article, barre du haut, en-tête du menu
     └── menu/                       # menu_main (options), menu_drawer (menu latéral)
@@ -79,9 +82,16 @@ app/src/main/
 
 | Méthode | Endpoint | Description |
 |---------|----------|-------------|
-| `GET` | `/api/v1/articles?page=&page_size=` | Liste paginée des articles (`{ meta, articles }`) |
+| `POST` | `/api/v1/auth/register` | Création d'un compte |
+| `POST` | `/api/v1/auth/login` | Connexion — retourne `{ access_token, token_type }` |
+| `GET` | `/api/v1/auth/me` | Vérifie que la session est encore valable |
+| `GET` | `/api/v1/clusters?page=&page_size=&min_articles=&min_sources=&days_limit=&topic=` | Événements, page par page |
+| `GET` | `/api/v1/clusters/{cluster_id}` | Détail d'un événement et ses articles |
+| `GET` | `/api/v1/clusters/topics` | Thèmes des filtres |
+| `GET` | `/api/v1/stats`, `/api/v1/stats/sidebar` | Statistiques |
+| `POST` | `/api/v1/interactions/click`, `/read`, `/visibility` | Lectures de l'utilisateur connecté, pour les recommandations |
 
-Cette API ne demande pas de clé.
+Cette API ne demande pas de clé. Documentation : `https://68.221.174.36/docs`.
 
 ## 🚀 Installation et lancement
 
@@ -112,7 +122,7 @@ Cette API ne demande pas de clé.
 
 | Tests | Dossier | Commande |
 |-------|---------|----------|
-| Locaux (mots de passe, fil d'actualités, recherche d'image) | `app/src/test` | `./gradlew testDebugUnitTest` |
+| Locaux (fil d'actualités, recherche d'image) | `app/src/test` | `./gradlew testDebugUnitTest` |
 | Sur appareil (SQLite, inscription, connexion, déconnexion, navigation, images) | `app/src/androidTest` | `./gradlew connectedDebugAndroidTest` |
 
 Dans Android Studio : clic droit sur le dossier → *Run tests*. Les tests sur appareil ferment la session en cours :

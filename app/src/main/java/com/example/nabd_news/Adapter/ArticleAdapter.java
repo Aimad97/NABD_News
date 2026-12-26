@@ -15,11 +15,23 @@ import androidx.annotation.Nullable;
 import com.example.nabd_news.R;
 import com.example.nabd_news.image.ArticleImages;
 import com.example.nabd_news.model.Article;
+import com.example.nabd_news.utils.Browser;
+import com.example.nabd_news.utils.Dates;
 
 import java.util.List;
-public class ArticleAdapter extends ArrayAdapter<com.example.nabd_news.model.Article> {
-    public ArticleAdapter(@NonNull Context context, @NonNull List<Article> articles) {
+
+/** Articles of a cluster, each with a button that opens the original in the browser. */
+public class ArticleAdapter extends ArrayAdapter<Article> {
+
+    public interface OnReadSource {
+        void onReadSource(Article article);
+    }
+
+    private final OnReadSource onReadSource;
+
+    public ArticleAdapter(@NonNull Context context, @NonNull List<Article> articles, OnReadSource onReadSource) {
         super(context, 0, articles);
+        this.onReadSource = onReadSource;
     }
 
     @NonNull
@@ -39,11 +51,15 @@ public class ArticleAdapter extends ArrayAdapter<com.example.nabd_news.model.Art
 
         if (article != null) {
             tvTitle.setText(article.getTitle());
-            tvDate.setText(article.getPublishedAt());
+            tvDate.setText(Dates.day(article.getPublishedAt()));
             // The source line is optional: no empty gap when the backend omits it
             String source = article.getSourceName();
             tvSource.setText(source);
             tvSource.setVisibility(source == null || source.isEmpty() ? View.GONE : View.VISIBLE);
+
+            View btnRead = view.findViewById(R.id.btnReadSource);
+            btnRead.setVisibility(Browser.canOpen(article.getUrl()) ? View.VISIBLE : View.GONE);
+            btnRead.setOnClickListener(v -> onReadSource.onReadSource(article));
 
             ArticleImages.into(imgArticle, article.getImageUrl(), article.getUrl());
         }

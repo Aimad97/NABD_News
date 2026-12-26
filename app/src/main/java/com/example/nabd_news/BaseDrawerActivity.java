@@ -22,7 +22,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.navigation.NavigationView;
 
 /**
- * Shared navigation: the drawer (Accueil / Favoris / Profil / Se déconnecter) and the Home
+ * Shared navigation: the drawer (Accueil / Statistiques / Favoris / Profil / Se déconnecter) and the Home
  * button in the center of the top bar.
  * The screens that are drawer entries extend this class and call
  * {@link #setupDrawer(int)} right after setContentView(). Their layout must contain
@@ -120,6 +120,8 @@ public abstract class BaseDrawerActivity extends AppCompatActivity {
         Intent intent;
         if (itemId == R.id.nav_home) {
             intent = MainActivity.homeIntent(this);
+        } else if (itemId == R.id.nav_stats) {
+            intent = new Intent(this, StatsActivity.class);
         } else if (itemId == R.id.nav_favorites) {
             intent = new Intent(this, FavoritesActivity.class);
         } else if (itemId == R.id.nav_profile) {
@@ -137,13 +139,13 @@ public abstract class BaseDrawerActivity extends AppCompatActivity {
     protected void onCurrentDestinationReselected() {}
 
     /** Ends the session. The task is cleared so that Back cannot return to a logged-in screen. */
-    private void logout() {
+    protected void logout() {
         new SessionManager(this).clear();
         startActivity(new Intent(this, LoginActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 
-    /** Username saved at login, or a neutral label. */
+    /** Account name saved at login (the e-mail address), or a neutral label. */
     protected String getAccountName() {
         String username = new SessionManager(this).getUsername();
         return username == null || username.isEmpty()

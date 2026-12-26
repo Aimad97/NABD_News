@@ -13,13 +13,12 @@
     <string name="error_short_password">Le mot de passe doit contenir au moins 6 caractères</string>
     <string name="error_password_mismatch">Les mots de passe ne correspondent pas</string>
     <string name="error_required">Ce champ est obligatoire</string>
-    <string name="hint_login">Nom d\'utilisateur ou e-mail</string>
-    <string name="error_username_at">Le nom d\'utilisateur ne peut pas contenir « @ »</string>
-    <string name="error_username_taken">Ce nom d\'utilisateur est déjà pris</string>
     <string name="error_email_taken">Un compte existe déjà avec cette adresse e-mail</string>
-    <string name="error_long_password">Ce mot de passe est trop long</string>
     <string name="action_logout">Se déconnecter</string>
     <string name="error_login_failed">Identifiants incorrects</string>
+    <string name="error_register_failed">Échec de l\'inscription</string>
+    <string name="error_server">Le serveur a rencontré un problème. Réessayez plus tard.</string>
+    <string name="error_network">Connexion au serveur impossible. Vérifiez votre connexion Internet.</string>
     <string name="login_success">Connexion réussie</string>
     <string name="dialog_success_title">Compte créé</string>
     <string name="dialog_success_message">Votre compte a été créé avec succès.</string>
@@ -59,5 +58,39 @@
     <string name="subtitle_register">Quelques informations et c\'est parti.</string>
     <string name="article_no_content">Aucun aperçu disponible pour cet article.</string>
     <string name="profile_favorites_count">Articles enregistrés</string>
+    <!-- Événements (clusters) -->
+    <string name="title_cluster_detail">Détail de l\'événement</string>
+    <string name="empty_topic_message">Aucun événement récent sur ce thème.</string>
+    <string name="error_cluster_missing">Cet événement n\'est plus disponible.</string>
+    <string name="session_expired">Votre session a expiré. Reconnectez-vous.</string>
+    <string name="label_summary">Résumé IA</string>
+    <string name="summary_missing">Aucun résumé disponible pour cet événement.</string>
+    <string name="label_sources">Sources</string>
+    <string name="label_keywords">Mots-clés</string>
+    <string name="label_articles">Articles</string>
+    <string name="action_read_article">Lire l\'article</string>
+    <plurals name="article_count">
+        <item quantity="one">%d article</item>
+        <item quantity="other">%d articles</item>
+    </plurals>
+    <string name="time_now">À l\'instant</string>
+    <string name="time_minutes">Il y a %1$d min</string>
+    <string name="time_hours">Il y a %1$d h</string>
+    <string name="time_days">Il y a %1$d j</string>
+    <!-- Statistiques -->
+    <string name="nav_stats">Statistiques</string>
+    <string name="title_stats">Statistiques</string>
+    <string name="error_loading_stats">Impossible de charger les statistiques</string>
+    <string name="stats_articles">Articles analysés</string>
+    <string name="stats_clusters">Événements</string>
+    <string name="stats_sources">Sources</string>
+    <string name="section_briefing">L\'essentiel</string>
+    <string name="section_trending">Thèmes les plus couverts</string>
+    <string name="section_languages">Langues des articles</string>
+    <string name="section_publishers">Médias</string>
+    <string name="language_french">Français</string>
+    <string name="language_english">Anglais</string>
+    <string name="language_arabic">Arabe</string>
+    <string name="percent_format">%1$d %%</string>
 
 </resources>

@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 import com.example.nabd_news.R;
 import com.example.nabd_news.data.FavoriteArticle;
 import com.example.nabd_news.image.ArticleImages;
+import com.example.nabd_news.utils.Dates;
 
 import java.util.List;
 public class FavoriteAdapter extends ArrayAdapter<FavoriteArticle> {
@@ -39,7 +40,7 @@ public class FavoriteAdapter extends ArrayAdapter<FavoriteArticle> {
 
         if (favorite != null) {
             tvTitle.setText(favorite.getTitle());
-            tvDate.setText(favorite.getPublishedAt());
+            tvDate.setText(Dates.day(favorite.getPublishedAt()));
             // The source line is optional: no empty gap when the backend omits it
             String source = favorite.getSourceName();
             tvSource.setText(source);
